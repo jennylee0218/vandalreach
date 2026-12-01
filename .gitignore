@@ -1,0 +1,17 @@
+# data never committed (sources are documented in README)
+data/
+# secrets: never commit
+.env
+*.env
+env.sh
+.mcp.json
+*.local
+# generated
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.pptx
+*.pdf
+*.mp4
+spark-warehouse/
+checkpoints/
