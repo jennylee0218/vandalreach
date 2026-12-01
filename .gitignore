@@ -4,7 +4,7 @@ data/
 .env
 *.env
 env.sh
-.mcp.json
+.mcp.json.local
 *.local
 # generated
 __pycache__/
