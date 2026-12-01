@@ -208,7 +208,10 @@ def incident_exposure(inc: DataFrame, ph: DataFrame, data_end_hour: str) -> Data
     Shuffle: incident-hours and page_hour rows meet on (title, hour_start); then one row per incident.
     """
     ih = incident_hours(inc)
-    j = ih.join(ph.select("title", "hour_start", "views"), ["title", "hour_start"], "left")
+    # Only pages that had an incident can contribute. Broadcasting their (few) titles drops the rest of
+    # page_hour BEFORE the join, so the shuffle moves a fraction of it instead of every row.
+    ph_inc = ph.join(F.broadcast(ih.select("title").distinct()), "title", "left_semi")
+    j = ih.join(ph_inc.select("title", "hour_start", "views"), ["title", "hour_start"], "left")
     e = j.groupBy("incident_id").agg(
         F.sum(F.coalesce(F.col("views"), F.lit(0)) * F.col("overlap_s") / 3600.0).alias("exposure_views"),
         F.count("*").alias("hours_spanned"),
