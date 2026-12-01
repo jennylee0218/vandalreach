@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
 import json
 import random
 import signal
@@ -215,7 +216,10 @@ def run(out: Path, rotate_s: float, max_lines: int, use_gzip: bool, since: str |
                     if stop["flag"] or (max_seconds and time.time() - started > max_seconds):
                         stop["flag"] = True
                         break
-        except (urllib.error.URLError, OSError, TimeoutError) as err:
+        # IncompleteRead (server closed mid-stream, seen every ~10 min on 2026-12-01) is an
+        # http.client.HTTPException, not an OSError. Any other surprise also reconnects; the
+        # flush below saves what was read, so a reconnect never loses or skips events.
+        except (urllib.error.URLError, http.client.HTTPException, OSError, TimeoutError, ValueError) as err:
             reconnects += 1
             wait = backoff(attempt)
             attempt += 1
@@ -223,6 +227,8 @@ def run(out: Path, rotate_s: float, max_lines: int, use_gzip: bool, since: str |
                               "t": datetime.now(timezone.utc).isoformat(timespec="seconds")}), flush=True)
             flush()
             time.sleep(wait)
+        else:
+            flush()                                    # stream ended cleanly: save before reconnecting
     flush()
 
 
@@ -230,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--rotate", type=float, default=30, help="seconds per output file")
-    ap.add_argument("--max-lines", type=int, default=200_000, help="also rotate after this many records")
+    ap.add_argument("--max-lines", type=int, default=50_000, help="also rotate after this many records")
     ap.add_argument("--gzip", action="store_true")
     ap.add_argument("--since", help="first start only: replay from this UTC time, e.g. 2026-11-24T00:00:00Z")
     ap.add_argument("--max-seconds", type=float, help="stop after this long (tests, demos)")

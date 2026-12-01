@@ -173,12 +173,31 @@ def get(url: str) -> str:
         return r.read().decode("utf-8", "replace")
 
 
+def next_hour_file(stamp: str) -> tuple[str, str, str]:
+    """(year, month, file name) of the file holding the last hour of day `stamp` (YYYYMMDD).
+
+    A pageview file is named after the END of its hour (checked against the REST API on 2026-12-01):
+    pageviews-20261016-000000.gz holds 2026-10-15 23:00-23:59 UTC. So a day's 24 hours span its own
+    files 01..23 plus the next day's 00 file.
+    """
+    from datetime import date, timedelta
+    d = date(int(stamp[:4]), int(stamp[4:6]), int(stamp[6:])) + timedelta(days=1)
+    return f"{d:%Y}", f"{d:%m}", f"pageviews-{d:%Y%m%d}-000000.gz"
+
+
 def build_manifest(months: list[str], day: str | None) -> list[Item]:
     items: list[Item] = []
     for ym in months:
         year, month = ym.split("-")
         listing = parse_listing(get(f"{BASE}/pageviews/{year}/{ym}/"))
         items += pageview_items(listing, year, month, day)
+    # the boundary file holding the final hour of the range
+    last_day = day or max(i.rel.split("pageviews-")[1][:8] for i in items)
+    y, m, name = next_hour_file(last_day)
+    listing = parse_listing(get(f"{BASE}/pageviews/{y}/{y}-{m}/"))
+    if name in listing:
+        rel = f"pageviews/{y}/{y}-{m}/{name}"
+        items.append(Item(f"{BASE}/{rel}", listing[name], rel))
     hist = parse_listing(get(f"{BASE}/mediawiki_history/{HISTORY_SNAPSHOT}/enwiki/"))
     return items + history_items(hist, months)
 

@@ -72,3 +72,9 @@ def test_verify_accepts_good_and_rejects_truncated_archives(tmp_path):
 def test_user_agent_names_project_and_contact_url():
     assert fd.USER_AGENT.startswith("WikiWatch/0.1 (https://github.com/jennylee0218/wikiwatch")
     assert fd.MAX_WORKERS == 3
+
+
+def test_next_hour_file_crosses_day_month_and_year_boundaries():
+    assert fd.next_hour_file("20261015") == ("2026", "10", "pageviews-20261016-000000.gz")
+    assert fd.next_hour_file("20261031") == ("2026", "11", "pageviews-20261101-000000.gz")
+    assert fd.next_hour_file("20261231") == ("2027", "01", "pageviews-20270101-000000.gz")

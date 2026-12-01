@@ -1,0 +1,97 @@
+"""WikiWatch batch job: raw Wikimedia dumps -> silver Parquet -> gold Parquet.
+
+  silver/pageviews   every English Wikipedia (title, hour, access) view count       partitioned by date
+  silver/edits       every edit, typed (all namespaces)                             partitioned by date
+  gold/page_hour     hourly views of the titles edited in the window
+  gold/page_day      daily views + trailing 7-day average + spike ratio (window function)
+  gold/incidents     reverted stretches with duration, who reverted, estimated reader exposure
+  gold/edits         human article edits with model features, label, exposure
+  gold/daily         one row per day
+
+Local sample (one day):
+  spark/run_local.sh spark-submit /work/spark/batch_job.py --raw /work/data/raw --lake /work/data/lake \
+      --start 2026-10-15 --end 2026-10-15
+Dataproc (three months): see infra/dataproc.sh
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+from wikiwatch import batch as B
+
+
+def timed(label: str, log: dict):
+    class _T:
+        def __enter__(self):
+            self.t = time.time()
+            print(f"[wikiwatch] {label} ...", flush=True)
+
+        def __exit__(self, *exc):
+            log[label] = round(time.time() - self.t, 1)
+            print(f"[wikiwatch] {label}: {log[label]} s", flush=True)
+    return _T()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", required=True, help="root holding pageviews/ and mediawiki_history/")
+    ap.add_argument("--lake", required=True, help="output root for silver/ and gold/")
+    ap.add_argument("--start", required=True, help="first day (UTC) of the analysis window, YYYY-MM-DD")
+    ap.add_argument("--end", required=True, help="last day (UTC), inclusive")
+    ap.add_argument("--stages", default="silver,gold", help="comma list: silver, gold")
+    a = ap.parse_args()
+
+    spark = (SparkSession.builder.appName("wikiwatch-batch")
+             .config("spark.sql.session.timeZone", "UTC")
+             .config("spark.sql.parquet.compression.codec", "zstd")
+             .config("spark.sql.autoBroadcastJoinThreshold", str(64 * 1024 * 1024))
+             .getOrCreate())
+    lake, log = a.lake.rstrip("/"), {}
+    stages = set(a.stages.split(","))
+
+    if "silver" in stages:
+        with timed("silver_pageviews", log):
+            lines = B.read_pageview_lines(spark, f"{a.raw}/pageviews/*/*/pageviews-*.gz")
+            pv = B.parse_pageviews(lines).where(F.col("date").between(a.start, a.end))
+            pv.write.mode("overwrite").partitionBy("date").parquet(f"{lake}/silver/pageviews")
+        with timed("silver_edits", log):
+            hist = B.read_history(spark, f"{a.raw}/mediawiki_history/*/enwiki/*.tsv.bz2")
+            B.silver_edits(hist).write.mode("overwrite").partitionBy("date").parquet(f"{lake}/silver/edits")
+
+    if "gold" in stages:
+        pv = spark.read.parquet(f"{lake}/silver/pageviews")
+        edits = spark.read.parquet(f"{lake}/silver/edits")
+        data_end_hour = pv.agg(F.max("hour_start")).first()[0].strftime("%Y-%m-%d %H:%M:%S")
+        human_articles = edits.where((F.col("ns") == 0) & ~F.col("is_bot")
+                                     & F.col("date").between(a.start, a.end))
+        with timed("gold_page_hour", log):
+            B.page_hour(pv, human_articles).write.mode("overwrite").partitionBy("date") \
+                .parquet(f"{lake}/gold/page_hour")
+        ph = spark.read.parquet(f"{lake}/gold/page_hour")
+        with timed("gold_page_day", log):
+            B.page_day(ph).write.mode("overwrite").parquet(f"{lake}/gold/page_day")
+        pd_ = spark.read.parquet(f"{lake}/gold/page_day")
+        with timed("gold_incidents", log):
+            inc = B.build_incidents(edits, a.start, a.end)
+            B.incident_exposure(inc, ph, data_end_hour).write.mode("overwrite").parquet(f"{lake}/gold/incidents")
+        inc = spark.read.parquet(f"{lake}/gold/incidents")
+        with timed("gold_edits", log):
+            B.edit_features(edits, ph, pd_, inc, a.start, a.end).write.mode("overwrite") \
+                .partitionBy("date").parquet(f"{lake}/gold/edits")
+        with timed("gold_daily", log):
+            eg = spark.read.parquet(f"{lake}/gold/edits")
+            B.daily_summary(pv, eg, inc).coalesce(1).write.mode("overwrite").parquet(f"{lake}/gold/daily")
+
+    log.update(window=[a.start, a.end], spark=spark.version,
+               executors=spark.sparkContext.defaultParallelism)
+    print("[wikiwatch] timings " + json.dumps(log), flush=True)
+    spark.stop()
+
+
+if __name__ == "__main__":
+    main()

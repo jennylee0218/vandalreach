@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ingest"))
 import stream_collector as sc  # noqa: E402
 
@@ -80,3 +82,60 @@ def test_seen_drops_repeats_and_forgets_oldest():
     assert s.add("c")          # evicts "a"
     assert s.add("a")          # so "a" is new again
     assert s.add(None)         # events without ids are always kept
+
+
+class _StopTest(BaseException):
+    """Not an Exception, so the collector's reconnect handler can't swallow it."""
+
+
+def _sse(events):
+    out = []
+    for i, e in events:
+        out += [f"id: [{{\"offset\":{i}}}]\n".encode(), f"data: {json.dumps(e)}\n".encode(), b"\n"]
+    return out
+
+
+class _FakeResponse:
+    def __init__(self, lines, error):
+        self.lines, self.error = lines, error
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def __iter__(self):
+        yield from self.lines
+        raise self.error
+
+
+def _rc(i):
+    return {**RC, "meta": {**RC["meta"], "id": f"m{i}"}, "title": f"Page{i}"}
+
+
+def test_mid_stream_incomplete_read_saves_progress_and_resumes_from_last_id(tmp_path, monkeypatch):
+    import http.client
+    calls = []
+    script = [
+        _FakeResponse(_sse([(1, _rc(1)), (2, _rc(2))]), http.client.IncompleteRead(b"")),   # the 2026-12-01 crash
+        _FakeResponse(_sse([(2, _rc(2)), (3, _rc(3))]), _StopTest()),                     # server replays m2
+    ]
+
+    def fake_urlopen(req, timeout=None):
+        calls.append(dict(req.header_items()))
+        return script[len(calls) - 1]
+
+    monkeypatch.setattr(sc.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sc.time, "sleep", lambda s: None)
+    with pytest.raises(_StopTest):
+        sc.run(tmp_path, rotate_s=3600, max_lines=10**6, use_gzip=False, since="2026-11-24T00:00:00Z")
+
+    assert "Last-event-id" not in calls[0]                       # first start replays from --since
+    assert calls[1]["Last-event-id"] == '[{"offset":2}]'         # resume after the last saved event
+    files = sorted((tmp_path / "recentchange").glob("*.jsonl"))
+    titles = [json.loads(line)["title"] for f in files for line in f.open()]
+    assert titles == ["Page1", "Page2"]                          # saved before reconnecting
+    assert json.loads((tmp_path / "_state.json").read_text())["last_event_id"] == '[{"offset":2}]'
+    status = json.loads((tmp_path / "_status.json").read_text())
+    assert status["reconnects"] == 1
