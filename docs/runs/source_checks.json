@@ -1,0 +1,341 @@
+{
+ "lake": "lake",
+ "summary": {
+  "pageviews": {
+   "checked": 20,
+   "exact_match": 20
+  },
+  "reverts": {
+   "checked": 20,
+   "bad_edit_visible": 20,
+   "tagged_mw_reverted": 20,
+   "start_time_matches": 20,
+   "end_time_matches": 20
+  },
+  "note": "Hidden revisions (revision-deleted vandalism) are not visible to the public API; they are counted, not compared."
+ },
+ "pageviews": [
+  {
+   "title": "1979_United_Kingdom_general_election",
+   "date": "2026-10-15",
+   "ours": 552,
+   "rest_api": 552,
+   "match": true
+  },
+  {
+   "title": "2026_FC_Kairat_season",
+   "date": "2026-10-15",
+   "ours": 30,
+   "rest_api": 30,
+   "match": true
+  },
+  {
+   "title": "2026\u201327_European_Aquatics_Champions_League",
+   "date": "2026-10-15",
+   "ours": 10,
+   "rest_api": 10,
+   "match": true
+  },
+  {
+   "title": "Cha_Eun-woo",
+   "date": "2026-10-15",
+   "ours": 1408,
+   "rest_api": 1408,
+   "match": true
+  },
+  {
+   "title": "FitsAir",
+   "date": "2026-10-15",
+   "ours": 111,
+   "rest_api": 111,
+   "match": true
+  },
+  {
+   "title": "Garha_kingdom",
+   "date": "2026-10-15",
+   "ours": 19,
+   "rest_api": 19,
+   "match": true
+  },
+  {
+   "title": "Hawsawi",
+   "date": "2026-10-15",
+   "ours": 28,
+   "rest_api": 28,
+   "match": true
+  },
+  {
+   "title": "Julius_Nepos",
+   "date": "2026-10-15",
+   "ours": 288,
+   "rest_api": 288,
+   "match": true
+  },
+  {
+   "title": "Koni_De_Winter",
+   "date": "2026-10-15",
+   "ours": 377,
+   "rest_api": 377,
+   "match": true
+  },
+  {
+   "title": "List_of_ALCO_diesel_locomotives",
+   "date": "2026-10-15",
+   "ours": 95,
+   "rest_api": 95,
+   "match": true
+  },
+  {
+   "title": "List_of_active_Japan_Maritime_Self-Defense_Force_ships",
+   "date": "2026-10-15",
+   "ours": 451,
+   "rest_api": 451,
+   "match": true
+  },
+  {
+   "title": "L\u00ea_V\u0103n_\u0110\u00f4",
+   "date": "2026-10-15",
+   "ours": 27,
+   "rest_api": 27,
+   "match": true
+  },
+  {
+   "title": "Mork_&_Mindy/Laverne_&_Shirley/Fonz_Hour",
+   "date": "2026-10-15",
+   "ours": 50,
+   "rest_api": 50,
+   "match": true
+  },
+  {
+   "title": "Persona_6",
+   "date": "2026-10-15",
+   "ours": 418,
+   "rest_api": 418,
+   "match": true
+  },
+  {
+   "title": "Reginald_Pole-Carew_(British_Army_officer)",
+   "date": "2026-10-15",
+   "ours": 17,
+   "rest_api": 17,
+   "match": true
+  },
+  {
+   "title": "Saturday_Night_Live_UK",
+   "date": "2026-10-15",
+   "ours": 1896,
+   "rest_api": 1896,
+   "match": true
+  },
+  {
+   "title": "Susan_Buck-Morss",
+   "date": "2026-10-15",
+   "ours": 19,
+   "rest_api": 19,
+   "match": true
+  },
+  {
+   "title": "Thamanat_Prompow",
+   "date": "2026-10-15",
+   "ours": 23,
+   "rest_api": 23,
+   "match": true
+  },
+  {
+   "title": "United_States\u2013Russia_oil_deal",
+   "date": "2026-10-15",
+   "ours": 159,
+   "rest_api": 159,
+   "match": true
+  },
+  {
+   "title": "Workers'_Party_of_South_Korea",
+   "date": "2026-10-15",
+   "ours": 119,
+   "rest_api": 119,
+   "match": true
+  }
+ ],
+ "reverts": [
+  {
+   "title": "The_Boy_Who_Cried_Wolf",
+   "first_bad_rev": 1380316338,
+   "reverting_rev": 1380316405,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Wes_Thomas",
+   "first_bad_rev": 1380368305,
+   "reverting_rev": 1380368309,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "2023\u201324_College_Football_Playoff",
+   "first_bad_rev": 1380467147,
+   "reverting_rev": 1380570955,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Sam_Smith",
+   "first_bad_rev": 1380408872,
+   "reverting_rev": 1380413183,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Dileep_filmography",
+   "first_bad_rev": 1380386906,
+   "reverting_rev": 1380439537,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Willy_on_Wheels",
+   "first_bad_rev": 1380447559,
+   "reverting_rev": 1380447619,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Pret_a_Manger",
+   "first_bad_rev": 1380369233,
+   "reverting_rev": 1382272473,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Googlebook_OS",
+   "first_bad_rev": 1380369169,
+   "reverting_rev": 1380369718,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Kash_Patel",
+   "first_bad_rev": 1380421767,
+   "reverting_rev": 1380426465,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "This_article_was_hacked_by_\"User:Timelash\"_on_wikipedia-",
+   "first_bad_rev": 1380374823,
+   "reverting_rev": 1380374831,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Mata_Mansa_Devi_Mandir",
+   "first_bad_rev": 1380411453,
+   "reverting_rev": 1380453727,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "United_States_Custom_House_(Philadelphia)",
+   "first_bad_rev": 1380378844,
+   "reverting_rev": 1380378944,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Primer_Impacto",
+   "first_bad_rev": 1380416982,
+   "reverting_rev": 1380557137,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Jack_Veal",
+   "first_bad_rev": 1380365823,
+   "reverting_rev": 1381345487,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Scott_Dozier",
+   "first_bad_rev": 1380355234,
+   "reverting_rev": 1380355501,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "2026_U.S._immigration_enforcement_protests",
+   "first_bad_rev": 1380382267,
+   "reverting_rev": 1380382361,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Mckenna_Grace",
+   "first_bad_rev": 1380480447,
+   "reverting_rev": 1381923429,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Nathan_Ngoy",
+   "first_bad_rev": 1380310281,
+   "reverting_rev": 1380310316,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Whoopee_cushion",
+   "first_bad_rev": 1380432178,
+   "reverting_rev": 1380432291,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  },
+  {
+   "title": "Maronite_Catholic_Archeparchy_of_Aleppo",
+   "first_bad_rev": 1380387861,
+   "reverting_rev": 1381058156,
+   "bad_visible": true,
+   "bad_tagged_mw_reverted": true,
+   "start_matches": true,
+   "end_matches": true
+  }
+ ]
+}

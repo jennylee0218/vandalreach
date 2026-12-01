@@ -30,12 +30,31 @@ def timed(label: str, log: dict):
     class _T:
         def __enter__(self):
             self.t = time.time()
+            # every stage started in this block carries the label, so the saved metrics name their step
+            SparkSession.getActiveSession().sparkContext.setJobDescription(label)
             print(f"[wikiwatch] {label} ...", flush=True)
 
         def __exit__(self, *exc):
             log[label] = round(time.time() - self.t, 1)
             print(f"[wikiwatch] {label}: {log[label]} s", flush=True)
     return _T()
+
+
+def stage_metrics(spark: SparkSession) -> list:
+    """Per-stage metrics from the driver's own Spark UI REST API: what crossed the shuffle, measured."""
+    import urllib.request
+    sc = spark.sparkContext
+    url = f"{sc.uiWebUrl}/api/v1/applications/{sc.applicationId}/stages?status=complete"
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            stages = json.load(r)
+    except Exception as e:  # noqa: BLE001 - metrics are a bonus, never fail the job for them
+        print(f"[wikiwatch] stage metrics unavailable: {e}", flush=True)
+        return []
+    keep = ("stageId", "description", "name", "numTasks", "executorRunTime", "inputBytes", "inputRecords", "outputBytes",
+            "outputRecords", "shuffleReadBytes", "shuffleReadRecords", "shuffleWriteBytes", "shuffleWriteRecords",
+            "memoryBytesSpilled", "diskBytesSpilled")
+    return [{k: st.get(k) for k in keep} for st in sorted(stages, key=lambda x: x["stageId"])]
 
 
 def main() -> None:
@@ -98,6 +117,11 @@ def main() -> None:
     log.update(window=[a.start, a.end], spark=spark.version,
                executors=spark.sparkContext.defaultParallelism)
     print("[wikiwatch] timings " + json.dumps(log), flush=True)
+    stages_out = stage_metrics(spark)
+    if stages_out:
+        spark.createDataFrame([(json.dumps({"timings": log, "stages": stages_out}),)], ["value"]) \
+            .coalesce(1).write.mode("overwrite").text(f"{lake}/runs/batch_{a.start}_{a.end}_{'-'.join(sorted(stages))}")
+        print(f"[wikiwatch] saved metrics for {len(stages_out)} stages", flush=True)
     spark.stop()
 
 
