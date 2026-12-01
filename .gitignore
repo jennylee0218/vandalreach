@@ -18,3 +18,4 @@ checkpoints/
 build/
 # raw run logs can contain account emails; commit only extracted timings (docs/runs/*.json)
 *.log
+.venv/

@@ -1,0 +1,11 @@
+# WikiWatch laptop-side tools (Spark itself runs in Docker / on Dataproc).
+# Same pins as the course requirements where they overlap; streamlit is the one addition (used in Week 7).
+duckdb==1.5.6
+pymongo==4.19.0
+pandas==3.0.6
+matplotlib==3.11.2
+pytest==9.1.1
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+streamlit
