@@ -44,22 +44,29 @@ def main() -> None:
     ap.add_argument("--lake", required=True, help="output root for silver/ and gold/")
     ap.add_argument("--start", required=True, help="first day (UTC) of the analysis window, YYYY-MM-DD")
     ap.add_argument("--end", required=True, help="last day (UTC), inclusive")
-    ap.add_argument("--stages", default="silver,gold", help="comma list: silver, gold")
+    ap.add_argument("--stages", default="silver,gold",
+                    help="comma list: silver_pageviews, silver_edits, gold ('silver' = both silver stages)")
     a = ap.parse_args()
 
     spark = (SparkSession.builder.appName("wikiwatch-batch")
              .config("spark.sql.session.timeZone", "UTC")
              .config("spark.sql.parquet.compression.codec", "zstd")
              .config("spark.sql.autoBroadcastJoinThreshold", str(64 * 1024 * 1024))
+             # silver writes replace only the date partitions they produce, so months can be parsed in
+             # separate runs (e.g. while later months are still downloading)
+             .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
              .getOrCreate())
     lake, log = a.lake.rstrip("/"), {}
     stages = set(a.stages.split(","))
-
     if "silver" in stages:
+        stages |= {"silver_pageviews", "silver_edits"}
+
+    if "silver_pageviews" in stages:
         with timed("silver_pageviews", log):
             lines = B.read_pageview_lines(spark, pageview_paths(a.raw, a.start, a.end))
             pv = B.parse_pageviews(lines).where(F.col("date").between(a.start, a.end))
             pv.write.mode("overwrite").partitionBy("date").parquet(f"{lake}/silver/pageviews")
+    if "silver_edits" in stages:
         with timed("silver_edits", log):
             hist = B.read_history(spark, history_paths(a.raw, a.start, a.end))
             B.silver_edits(hist).write.mode("overwrite").partitionBy("date").parquet(f"{lake}/silver/edits")
@@ -71,22 +78,22 @@ def main() -> None:
         human_articles = edits.where((F.col("ns") == 0) & ~F.col("is_bot")
                                      & F.col("date").between(a.start, a.end))
         with timed("gold_page_hour", log):
-            B.page_hour(pv, human_articles).write.mode("overwrite").partitionBy("date") \
+            B.page_hour(pv, human_articles).write.mode("overwrite").option("partitionOverwriteMode", "static").partitionBy("date") \
                 .parquet(f"{lake}/gold/page_hour")
         ph = spark.read.parquet(f"{lake}/gold/page_hour")
         with timed("gold_page_day", log):
-            B.page_day(ph).write.mode("overwrite").parquet(f"{lake}/gold/page_day")
+            B.page_day(ph).write.mode("overwrite").option("partitionOverwriteMode", "static").parquet(f"{lake}/gold/page_day")
         pd_ = spark.read.parquet(f"{lake}/gold/page_day")
         with timed("gold_incidents", log):
             inc = B.build_incidents(edits, a.start, a.end)
-            B.incident_exposure(inc, ph, data_end_hour).write.mode("overwrite").parquet(f"{lake}/gold/incidents")
+            B.incident_exposure(inc, ph, data_end_hour).write.mode("overwrite").option("partitionOverwriteMode", "static").parquet(f"{lake}/gold/incidents")
         inc = spark.read.parquet(f"{lake}/gold/incidents")
         with timed("gold_edits", log):
-            B.edit_features(edits, ph, pd_, inc, a.start, a.end).write.mode("overwrite") \
+            B.edit_features(edits, ph, pd_, inc, a.start, a.end).write.mode("overwrite").option("partitionOverwriteMode", "static") \
                 .partitionBy("date").parquet(f"{lake}/gold/edits")
         with timed("gold_daily", log):
             eg = spark.read.parquet(f"{lake}/gold/edits")
-            B.daily_summary(pv, eg, inc).coalesce(1).write.mode("overwrite").parquet(f"{lake}/gold/daily")
+            B.daily_summary(pv, eg, inc).coalesce(1).write.mode("overwrite").option("partitionOverwriteMode", "static").parquet(f"{lake}/gold/daily")
 
     log.update(window=[a.start, a.end], spark=spark.version,
                executors=spark.sparkContext.defaultParallelism)
