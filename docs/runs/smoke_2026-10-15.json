@@ -1,0 +1,12 @@
+{
+  "what": "One-day smoke test (2026-10-15): same code on the laptop and on Dataproc; outputs compared row by row",
+  "laptop": {"where": "Docker, Spark 3.5.3 local[8], 6 GB driver",
+             "timings_s": {"silver_pageviews": 60.3, "silver_edits": 30.5, "gold_page_hour": 5.3, "gold_page_day": 0.9,
+                           "gold_incidents": 4.5, "gold_edits": 2.9, "gold_daily": 1.7}},
+  "dataproc": {"where": "Dataproc 2.2 (Spark 3.5.3), 1 x n2-standard-4 + 3 x n2-standard-8, input/output on GCS",
+               "timings_s": {"silver_pageviews": 80.3, "silver_edits": 43.1, "gold_page_hour": 8.7, "gold_page_day": 4.1,
+                             "gold_incidents": 17.8, "gold_edits": 11.9, "gold_daily": 4.7}},
+  "result_match": {"daily_row_identical": true, "incident_rows_that_differ": 0,
+                   "views_total": 189690137, "human_article_edits": 91738, "incidents": 4929, "exposure_views": 526984.45},
+  "note": "One day is too small for the cluster to win: 24 gzip files = 24 tasks, plus GCS and executor start-up. The point of the run is that the cluster gives byte-identical answers; the three-month run (2,208 files) is where 24 executor cores pay off."
+}
