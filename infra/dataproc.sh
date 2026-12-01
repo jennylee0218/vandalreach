@@ -4,6 +4,7 @@
 #                                                (quota is 32); deletes itself after 30 idle minutes
 #   infra/dataproc.sh submit START END [STAGES]  e.g. 2026-10-15 2026-10-15        (one-day smoke test)
 #                                                     2026-08-01 2026-10-31        (the real run)
+#   infra/dataproc.sh job SCRIPT ARGS...         any other Spark script (EDA, model training)
 #   infra/dataproc.sh ui                         Spark History Server + YARN links (component gateway)
 #   infra/dataproc.sh delete
 # Cost while the cluster exists: ~$1.70/h (VMs ~$1.36 + Dataproc fee $0.28 + disks ~$0.09).
@@ -32,6 +33,15 @@ case "${1:-}" in
       --cluster "$CLUSTER" --py-files build/wikiwatch.zip --labels app=wikiwatch \
       --properties "spark.sql.session.timeZone=UTC,spark.driver.memory=8g,spark.driver.maxResultSize=2g,spark.sql.adaptive.coalescePartitions.initialPartitionNum=800" \
       -- --raw "gs://$BUCKET/raw" --lake "gs://$BUCKET/lake" --start "$START" --end "$END" --stages "$STAGES"
+    ;;
+  job)
+    # any other Spark script: infra/dataproc.sh job spark/eda_job.py --lake gs://... --raw gs://...
+    SCRIPT="$2"; shift 2
+    mkdir -p build && rm -f build/wikiwatch.zip
+    (cd src && zip -qr ../build/wikiwatch.zip wikiwatch -x '*__pycache__*')
+    gcloud dataproc jobs submit pyspark "$SCRIPT" --project "$PROJECT" --region "$REGION" \
+      --cluster "$CLUSTER" --py-files build/wikiwatch.zip --labels app=wikiwatch \
+      --properties "spark.sql.session.timeZone=UTC,spark.driver.memory=8g" -- "$@"
     ;;
   ui)
     gcloud dataproc clusters describe "$CLUSTER" --project "$PROJECT" --region "$REGION" \
