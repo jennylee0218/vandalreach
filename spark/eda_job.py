@@ -30,8 +30,9 @@ from wikiwatch.paths import pageview_paths
 
 
 def log2_bin(col):
-    """0 -> 0; otherwise floor(log2(x)) + 1, so bin k holds [2^(k-1), 2^k)."""
-    return F.when(col <= 0, F.lit(0)).otherwise(F.floor(F.log2(col)).cast("int") + 1)
+    """x < 1 -> 0; otherwise floor(log2(x)) + 1, so bin k holds [2^(k-1), 2^k).
+    (Exposure is fractional: a bad version live for minutes on a quiet page may be seen 0.3 times.)"""
+    return F.when(col < 1, F.lit(0)).otherwise(F.floor(F.log2(col)).cast("int") + 1)
 
 
 def missing(df: DataFrame, table: str) -> DataFrame:
