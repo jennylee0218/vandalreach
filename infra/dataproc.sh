@@ -6,7 +6,9 @@
 #                                                     2026-08-01 2026-10-31        (the real run)
 #   infra/dataproc.sh ui                         Spark History Server + YARN links (component gateway)
 #   infra/dataproc.sh delete
-# Cost while the cluster exists: ~$1.70/h (VMs ~$1.36 + Dataproc fee $0.28 + disks ~$0.10).
+# Cost while the cluster exists: ~$1.70/h (VMs ~$1.36 + Dataproc fee $0.28 + disks ~$0.09).
+# Standard disks: balanced ones count against the 500 GB SSD quota. 500 GB per worker gives
+# ~60 MB/s of disk throughput each for shuffle files (standard disks scale with size).
 set -euo pipefail
 cd "$(dirname "$0")/.."; source infra/config.sh
 CLUSTER="${DATAPROC_CLUSTER:-wikiwatch-spark}"
@@ -15,9 +17,10 @@ case "${1:-}" in
   create)
     gcloud dataproc clusters create "$CLUSTER" --project "$PROJECT" --region "$REGION" --zone "$ZONE" \
       --image-version 2.2-debian12 \
-      --master-machine-type n2-standard-4 --master-boot-disk-type pd-balanced --master-boot-disk-size 100 \
+      --master-machine-type n2-standard-4 --master-boot-disk-type pd-standard --master-boot-disk-size 100 \
       --num-workers 3 --worker-machine-type n2-standard-8 \
-      --worker-boot-disk-type pd-balanced --worker-boot-disk-size 200 \
+      --worker-boot-disk-type pd-standard --worker-boot-disk-size 500 \
+      --bucket "$BUCKET" --temp-bucket "$BUCKET" \
       --enable-component-gateway --max-idle 30m --labels app=wikiwatch \
       --properties "spark:spark.sql.session.timeZone=UTC"
     ;;

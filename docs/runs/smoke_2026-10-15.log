@@ -1,0 +1,21 @@
+Job [a4616ceed6b74c9a849f728860e58c8b] submitted.
+Waiting for job output...
+26/12/01 02:31:04 INFO SparkEnv: Registering MapOutputTracker
+26/12/01 02:31:04 INFO SparkEnv: Registering BlockManagerMaster
+26/12/01 02:31:04 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/01 02:31:04 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/01 02:31:06 INFO MetricsConfig: Loaded properties from hadoop-metrics2.properties
+26/12/01 02:31:06 INFO MetricsSystemImpl: Scheduled Metric snapshot period at 10 second(s).
+26/12/01 02:31:06 INFO MetricsSystemImpl: google-hadoop-file-system metrics system started
+26/12/01 02:31:06 INFO DataprocSparkPlugin: Registered 188 driver metrics
+26/12/01 02:31:07 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at wikiwatch-spark-m.us-central1-a.c.winter-field-510223-a5.internal./10.128.0.14:8032
+26/12/01 02:31:07 INFO AHSProxy: Connecting to Application History server at wikiwatch-spark-m.us-central1-a.c.winter-field-510223-a5.internal./10.128.0.14:10200
+26/12/01 02:31:08 INFO Configuration: resource-types.xml not found
+26/12/01 02:31:08 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/12/01 02:31:10 INFO YarnClientImpl: Submitted application application_1796092185043_0001
+26/12/01 02:31:11 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at wikiwatch-spark-m.us-central1-a.c.winter-field-510223-a5.internal./10.128.0.14:8030
+26/12/01 02:31:14 INFO GoogleCloudStorageImpl: Ignoring exception of type GoogleJsonResponseException; verified object already exists with desired state.
+26/12/01 02:31:14 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://wikiwatch-winter-field-510223-a5/388aa0f3-9421-4356-a840-e331f58c7bdf/spark-job-history/application_1796092185043_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES" ]
+[wikiwatch] silver_pageviews ...
+26/12/01 02:31:32 INFO GhfsGlobalStorageStatistics: periodic connector metrics: {action_http_delete_request=2, action_http_delete_request_duration=86, action_http_delete_request_max=47, action_http_delete_request_mean=43, action_http_delete_request_min=39, action_http_post_request=7, action_http_post_request_duration=461, action_http_post_request_max=98, action_http_post_request_mean=65, action_http_post_request_min=35, action_http_put_request=3, action_http_put_request_duration=286, action_http_put_request_max=99, action_http_put_request_mean=95, action_http_put_request_min=93, directories_created=2, files_created=1, gcs_api_client_non_found_response_count=21, gcs_api_client_precondition_failed_response_count=1, gcs_api_client_side_error_count=22, gcs_api_time=6198, gcs_api_total_request_count=137, gcs_connector_time=4739, gcs_get_other_request=2, gcs_list_dir_request=24, gcs_list_dir_request_duration=648, gcs_list_dir_request_max=44, gcs_list_dir_request_mean=27, gcs_list_dir_request_min=21, gcs_list_file_request=27, gcs_list_file_request_duration=1756, gcs_list_file_request_max=230, gcs_list_file_request_mean=65, gcs_list_file_request_min=24, gcs_metadata_request=71, gcs_metadata_request_duration=2917, gcs_metadata_request_max=234, gcs_metadata_request_mean=41, gcs_metadata_request_min=18, gs_filesystem_create=3, gs_filesystem_initialize=2, op_create=1, op_create_duration=109, op_create_max=109, op_create_mean=109, op_create_min=109, op_exists=25, op_get_file_status=26, op_get_file_status_duration=2788, op_get_file_status_max=715, op_get_file_status_mean=107, op_get_file_status_min=22, op_get_list_status_result_size=24, op_hflush=13, op_hflush_duration=796, op_hflush_max=304, op_hflush_mean=61, op_list_status=24, op_list_status_duration=662, op_list_status_max=41, op_list_status_mean=27, op_list_status_min=22, op_mkdirs=2, op_mkdirs_duration=384, op_mkdirs_max=233, op_mkdirs_mean=192, op_mkdirs_min=151, stream_write_bytes=128171, uptimeSeconds=32}
+[CONTEXT ratelimit_period="5 MINUTES" ]
