@@ -81,7 +81,7 @@ ax.set_ylim(0)
 save(fig, "views_daily")
 d["mobile_share"] = (d.mobile / (d.mobile + d.desktop)).round(3)
 print(f"mobile share of views: median {d.mobile_share.median():.0%}, range {d.mobile_share.min():.0%}–{d.mobile_share.max():.0%}")
-d.describe().round(0)
+d[["desktop", "mobile"]].describe().round(0)
 
 # %%
 h = eda("pv_hist").sort_values("log2_bin")
@@ -95,15 +95,19 @@ ax.bar([i + 0.2 for i in x], h.share_views * 100, width=0.38, color=viz.ORANGE, 
 ax.set_xticks(list(x), ["0" if b == 0 else f"{v:,}" for b, v in zip(h.log2_bin, h.views_low)], rotation=45, ha="right", fontsize=9)
 ax.set_xlabel("views of a page in one hour (bin starts at)")
 ax.set_ylabel("% of total")
-ax.set_title("Most page-hours get 1–2 views; most views go to pages seen thousands of times an hour", loc="left")
+cum = h.set_index("views_low").share_views.cumsum()
+half = int(cum[cum >= 0.5].index[0]) * 2                 # upper edge of the bin where views pass 50%
+one_two = h[h.views_low.isin([1, 2])].share_page_hours.sum()
+ax.set_title(f"{one_two:.0%} of page-hours get 1–3 views; half of all views are in page-hours under {half:,} views", loc="left")
 ax.legend(loc="upper right")
 ax.grid(axis="x", visible=False)
 save(fig, "views_per_page_hour")
 h[["views_low", "page_hours", "views", "share_page_hours", "share_views"]].round(4)
 
 # %% [markdown]
-# Traffic is **extremely skewed** (one sample day). Most page-hours have 1–2 views, yet most views land on a
-# small set of pages read thousands of times an hour.
+# Traffic is **skewed** (one sample day, Oct 15). 79% of page-hours get 1–3 views and together carry 23% of
+# views. The busiest 0.3% of page-hours (128+ views in the hour) carry about as much: 22%. Views are spread
+# fairly evenly across the bins in between, so neither quiet nor busy pages can be ignored.
 #
 # **What we did:** treating every edit alike (the time-ordered review queue) ignores this. So WikiWatch
 # weights every edit by its page's traffic, and estimates exposure from **hourly** views, not daily.
@@ -162,7 +166,8 @@ ax.plot(share.index, share.kept * 100, color=viz.BLUE, marker="o", markersize=4)
 ax.plot(share.index, share.reverted * 100, color=viz.ORANGE, marker="o", markersize=4)
 gap = share.reverted - share.kept                     # label each line where it most clearly leads
 for col, label, i in (("kept", "kept edits", gap.idxmin()), ("reverted", "reverted edits", gap[gap.index < 0].idxmax())):
-    ax.annotate(label, (i, share.loc[i, col] * 100), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=10)
+    ax.annotate(label, (i, share.loc[i, col] * 100), xytext=(-8, 8) if col == "reverted" else (0, 9),
+                textcoords="offset points", ha="right" if col == "reverted" else "center", fontsize=10)
 ticks = [-14, -10, -6, -2, 0, 2, 6, 10, 14]
 ax.set_xticks(ticks, [("−" if t < 0 else "+" if t > 0 else "") + (f"{2 ** (abs(t) - 1):,}" if t else "0") for t in ticks], fontsize=9)
 ax.set_xlabel("bytes changed by the edit (log scale; left = removed, right = added)")
@@ -267,19 +272,22 @@ it = eda("incident_top")
 it[["title", "start_ts", "duration_s", "editor_type", "reverter_kind", "exposure_views", "truncated", "bad_comment"]].head(15)
 
 # %% [markdown]
-# **Outliers worth reading:** the biggest incidents are on pages in the news that day, and many lasted
-# hours. Not all were vandalism. Some are reverted good-faith edits, such as box-office numbers or plot
-# details. Reverted is not the same as vandalism, which is why the AI step labels a sample, and those
-# labels are checked against what really happened.
+# **Outliers worth reading:** the biggest incidents are on pages in the news, and most of them stayed up
+# for days or weeks before someone reverted them. Many are not vandalism: they are reverted good-faith
+# edits or content disputes between registered editors. Reverted is not the same as vandalism. The
+# findings therefore split out incidents fixed within 48 hours (the patrol window the model is trained
+# on), and the AI step labels a sample and checks those labels against what really happened.
 
 # %%
 sp = eda("page_spikes")
-sp[["title", "date", "views", "prev7_avg", "spike_ratio"]].head(12).round(1)
+sp[["title", "date", "views", "prev7_avg", "spike_ratio"]].head(12).round({"prev7_avg": 1, "spike_ratio": 1})
 
 # %% [markdown]
-# **Trending pages:** a page can jump to many times its usual traffic in a day, which is the moment
-# vandalism is most visible. The live score uses the page's views from **its newest hour**, not a long
-# average. A page that is trending now ranks high even if it was quiet last week.
+# **Trending pages:** a page can jump to hundreds of times its usual traffic in a day, which is the
+# moment vandalism is most visible. (Only days with a full trailing week of data, and only pages that
+# already averaged 100+ views a day. Otherwise every page would look like a spike on the first 7 days of
+# August.) The live score uses the page's views from **its newest hour**, not a long average, so a page
+# that is trending now ranks high even if it was quiet last week.
 
 # %% [markdown]
 # ## 6. What surprised us, and what it changed

@@ -22,8 +22,53 @@ is therefore seen by thousands of readers before anyone reverts it.
 
 ## Results
 
-> Filled in from the three-month run (Aug–Oct 2026): `docs/runs/full_run.json`,
-> [`notebooks/eda.ipynb`](notebooks/eda.ipynb), [`notebooks/findings.ipynb`](notebooks/findings.ipynb).
+Three months of English Wikipedia, Aug 1 – Oct 31, 2026: 4.6 billion page-hour rows and 16.0 million
+edits. Every number below comes from a query in `sql/findings/`, run in
+[`notebooks/findings.ipynb`](notebooks/findings.ipynb); run metrics are in `docs/runs/full_run.json`.
+
+**1. How many reader views did reverted edits get?**
+- **437,025 incidents.** An incident is a stretch of human edits to an article that a single revert undid.
+- Readers viewed those versions **197.7 million times**. That is **1 in 93** of all 18.4 billion English
+  Wikipedia page views.
+- **Not all of that is vandalism.** Two-thirds of it (67%) sits on the 14% of incidents that stayed up for
+  more than 2 days, many of them content disputes. Versions **fixed within 48 hours** (the patrol window)
+  were seen **66.1 million times, 1 in 279 views**, a steady ~690 K a day.
+- The median incident is fixed in **31 minutes**, and 36% are fixed within 5 minutes (ClueBot NG's median
+  is 5 seconds). Those fast fixes hold only 0.7% of the exposure.
+
+**2. Where is it concentrated?**
+- The **top 1% of incidents hold 51%** of the exposure, and the top 10% hold 92%.
+- **The most-read tenth of pages hold 93%**, even though they are fixed fastest: a median of 20 minutes,
+  against 2 to 3½ hours on the quietest pages.
+- **Temporary-account edits** are reverted **8× as often** as registered editors' edits (26.8% vs 3.4%).
+  There are **no IP edits at all**: temporary accounts replaced them in 2025.
+
+**3. Review only 5% of edits: which 5%?** (October edits, which the model never saw)
+
+| Rank edits by | Share of exposure on the top 5% | Same, incidents fixed within 48 h only |
+|---|---|---|
+| time (today's queue) | 5.0% | 4.9% |
+| model risk, P(reverted) | 29.6% | 33.9% |
+| **risk × page traffic** (WikiWatch) | **49.7%** | **67.9%** |
+| perfect hindsight (upper bound) | 100% | 100% |
+
+Ranking by risk × traffic puts **10× as much exposure** in front of patrollers as time order does, for
+the same work.
+
+**4. How good is the model?** Gradient-boosted trees on 11 features, trained on 5.9 M August–September
+edits and tested on 2.7 M October edits (6.2% reverted). It reaches **AUC 0.855** (PR-AUC 0.356);
+logistic regression reaches 0.848. The strongest signals are few prior edits, a young account, page
+traffic and bytes removed (`docs/figures/findings_model_weights.png`).
+
+**Limits:**
+- Exposure counts views of the whole page while a reverted version was live, whether or not the reader
+  saw the changed part.
+- Overlapping incidents on one page double-count about 3% of exposure.
+- Reverts made after Oct 31 aren't in the October snapshot, so late-October incidents are undercounted.
+- Views of redirects are missed.
+
+*Live evaluation (model, Wikimedia's Lift Wing and Claude, checked against real reverts on the recorded
+stream): in progress, Dec 2–3.*
 
 ## Architecture
 
@@ -164,7 +209,14 @@ source env.sh && DOCKER_ARGS="-e MDB_URI -e MDB_DB" spark/run_local.sh spark-sub
   (`python -m wikiwatch.findings --ask-twice` prints AGREE / DISAGREE).
 - **Same answer on two machines:** the one-day job gives identical rows on the laptop and on Dataproc
   (`docs/runs/smoke_2026-10-15.json`).
-- **Against the source:** pageview sums match Wikimedia's REST API exactly. Claude's MCP answers match DuckDB.
+- **Against the source** (`python -m wikiwatch.source_checks`, random samples from the three-month tables;
+  `docs/runs/source_checks.json`):
+  - **Pageviews:** 25 of 25 page-days match Wikimedia's REST API exactly.
+  - **Reverts:** 25 of 25 incidents match MediaWiki's own revision history on start and end time.
+  - **Tags:** 24 of 25 carry Wikipedia's `mw-reverted` tag. The other one was a Twinkle revert that undid
+    16 edits at once, and MediaWiki tags at most 15 (`$wgRevertedTagMaxDepth`). The history dump still
+    records it as a revert.
+- **Claude's MCP answers** match DuckDB (`docs/mcp_demo.md`).
 
 ## Repo layout
 

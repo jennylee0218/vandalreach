@@ -1,7 +1,7 @@
 """Which raw files a date range needs (pure Python, so it is tested without Spark).
 
 Listing exact paths instead of globbing the whole bucket means a one-day test reads 24 files, not
-2,209, and a missing file fails loudly instead of silently shrinking the data.
+2,208, and a missing file fails loudly instead of silently shrinking the data.
 """
 from __future__ import annotations
 

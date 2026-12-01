@@ -29,7 +29,7 @@ SELECT * FROM read_parquet(getvariable('lake') || '/gold/daily/*.parquet');
 -- Pages, ranked by their total views over the window; decile 10 = most-read tenth of edited pages.
 CREATE OR REPLACE VIEW dim_page AS
 SELECT page, total_views, days_with_views,
-       ntile(10) OVER (ORDER BY total_views) AS traffic_decile,
+       ntile(10) OVER (ORDER BY total_views, page) AS traffic_decile,   -- page breaks ties: same deciles every run
        percent_rank() OVER (ORDER BY total_views) AS traffic_pct_rank
 FROM (SELECT page, sum(views) AS total_views, count(*) AS days_with_views FROM fact_page_day GROUP BY page);
 

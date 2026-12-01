@@ -35,6 +35,19 @@ def log2_bin(col):
     return F.when(col < 1, F.lit(0)).otherwise(F.floor(F.log2(col)).cast("int") + 1)
 
 
+def spikes(pday: DataFrame, n: int = 50, min_views: int = 10000, min_prev7_avg: float = 100.0) -> DataFrame:
+    """The n biggest one-day jumps over the trailing week.
+
+    Only days with a full trailing week inside the data: on the first 7 days every page has prev7_avg 0
+    and would look like a spike. Only pages that already averaged >= min_prev7_avg views/day, so a
+    brand-new article (no history at all) isn't ranked as a spike.
+    """
+    first = pday.agg(F.min("date")).first()[0]
+    return (pday.where((F.col("date") >= F.date_add(F.lit(first), 7)) & (F.col("views") >= min_views)
+                       & (F.col("prev7_avg") >= min_prev7_avg))
+            .orderBy(F.desc("spike_ratio")).limit(n))
+
+
 def missing(df: DataFrame, table: str) -> DataFrame:
     """Share of nulls (and empty strings / empty arrays) per column. One pass, one row out."""
     n = F.count(F.lit(1))
@@ -74,7 +87,7 @@ def main() -> None:
         print(f"[wikiwatch-eda] {name}", flush=True)
 
     save("shape", spark.createDataFrame([
-        # approx (HyperLogLog, ~2% error): an exact distinct over 4.4B rows would shuffle all of them
+        # approx (HyperLogLog, ~2% error): an exact distinct over 4.6B rows would shuffle all of them
         ("silver/pageviews", pv.count(), len(pv.columns), pv.agg(F.approx_count_distinct("title")).first()[0]),
         ("silver/edits (window)", w_edits.count(), len(ed.columns), w_edits.select("page_id").distinct().count()),
         ("gold/incidents", inc.count(), len(inc.columns), inc.select("page_id").distinct().count()),
@@ -87,7 +100,7 @@ def main() -> None:
     save("pv_hist", pv.where(F.col("date") == a.sample_day).groupBy("title", "hour_start").agg(F.sum("views").alias("v"))
          .groupBy(log2_bin(F.col("v")).alias("log2_bin")).agg(F.count("*").alias("page_hours"), F.sum("v").alias("views"))
          .orderBy("log2_bin"))
-    # exact top 25 without shuffling 4.4B rows: candidates = titles with >= 1,000 views in some hour
+    # exact top 25 without shuffling 4.6B rows: candidates = titles with >= 1,000 views in some hour
     # (a tiny set; any 3-month top-25 title clears that easily), then exact sums for candidates only
     cand = pv.where(F.col("views") >= 1000).select("title").distinct()
     save("pv_top", pv.join(F.broadcast(cand), "title", "left_semi").groupBy("title")
@@ -124,7 +137,7 @@ def main() -> None:
         F.substring("revert_comment", 1, 120).alias("revert_comment")))
     save("editor_top", w_edits.groupBy("user_text", "is_bot", "editor_type").agg(F.count("*").alias("edits"))
          .orderBy(F.desc("edits")).limit(25))
-    save("page_spikes", pday.where(F.col("views") >= 10000).orderBy(F.desc("spike_ratio")).limit(50))
+    save("page_spikes", spikes(pday))
     print(f"[wikiwatch-eda] done; edit dates {window[0]}..{window[1]}", flush=True)
     spark.stop()
 

@@ -1,0 +1,544 @@
+{
+ "cluster": {
+  "image": "Dataproc 2.2-debian12 (Spark 3.5.3)",
+  "master": "1 x n2-standard-4",
+  "workers": "3 x n2-standard-8",
+  "executor_cores": 24,
+  "disks": "pd-standard 500 GB per worker",
+  "deleted_after_each_part": true
+ },
+ "download": {
+  "files": 2211,
+  "gb": 107.29,
+  "minutes": 179,
+  "failed": 0,
+  "connections": 3
+ },
+ "batch_runs": {
+  "batch_2026-08-01_2026-09-30_silver_pageviews": {
+   "step_seconds": {
+    "silver_pageviews": 2684.5
+   },
+   "window": [
+    "2026-08-01",
+    "2026-09-30"
+   ],
+   "tasks": 2143,
+   "input_gb": 71.07,
+   "output_gb": 28.45,
+   "shuffle_write_gb": 0.0,
+   "spill_gb": 0.0,
+   "executor_core_hours": 17.41
+  },
+  "batch_2026-08-01_2026-10-31_gold-silver_edits": {
+   "step_seconds": {
+    "silver_edits": 140.7,
+    "gold_page_hour": 1116.1,
+    "gold_page_day": 761.4,
+    "gold_incidents": 489.7,
+    "gold_edits": 739.9,
+    "gold_daily": 50.7
+   },
+   "window": [
+    "2026-08-01",
+    "2026-10-31"
+   ],
+   "tasks": 12344,
+   "input_gb": 107.99,
+   "output_gb": 23.78,
+   "shuffle_write_gb": 187.55,
+   "spill_gb": 0.0,
+   "executor_core_hours": 21.03
+  },
+  "batch_2026-10-01_2026-10-22_silver_pageviews": {
+   "step_seconds": {
+    "silver_pageviews": 920.7
+   },
+   "window": [
+    "2026-10-01",
+    "2026-10-22"
+   ],
+   "tasks": 764,
+   "input_gb": 24.38,
+   "output_gb": 9.67,
+   "shuffle_write_gb": 0.0,
+   "spill_gb": 0.0,
+   "executor_core_hours": 5.76
+  },
+  "batch_2026-10-23_2026-10-31_silver_pageviews": {
+   "step_seconds": {
+    "silver_pageviews": 383.9
+   },
+   "window": [
+    "2026-10-23",
+    "2026-10-31"
+   ],
+   "tasks": 313,
+   "input_gb": 10.14,
+   "output_gb": 3.82,
+   "shuffle_write_gb": 0.0,
+   "spill_gb": 0.0,
+   "executor_core_hours": 2.38
+  }
+ },
+ "job_wall_seconds": {
+  "part1_silver_aug_sep": 2684.5,
+  "part1b_silver_oct01_22": 920.7,
+  "part2_silver_oct23_31_job": 413,
+  "part2_edits_gold_job": 3376,
+  "part2_eda_job": 576,
+  "part2_train_job": 227
+ },
+ "model": {
+  "split": "2026-10-01",
+  "chosen": "gradient_boosted_trees",
+  "train_rows": 5898842,
+  "test_rows": {
+   "1": 168941,
+   "0": 2541077
+  },
+  "logistic_regression": {
+   "test_auc_roc": 0.8477,
+   "test_auc_pr": 0.3126
+  },
+  "gradient_boosted_trees": {
+   "test_auc_roc": 0.8554,
+   "test_auc_pr": 0.3563
+  }
+ },
+ "atlas": {
+  "incidents": 437025,
+  "daily": 92,
+  "data_mb": 272.5,
+  "storage_mb": 116.1,
+  "index_mb": 101.3,
+  "esr_query": {
+   "keys_examined": 53,
+   "docs_examined": 5,
+   "returned": 5,
+   "in_memory_sort": false
+  }
+ },
+ "ask_twice_sql_vs_mql": "AGREE",
+ "source_checks": {
+  "lake": "lake_full",
+  "summary": {
+   "pageviews": {
+    "checked": 25,
+    "exact_match": 25
+   },
+   "reverts": {
+    "checked": 25,
+    "bad_edit_visible": 25,
+    "tagged_mw_reverted": 24,
+    "start_time_matches": 25,
+    "end_time_matches": 25
+   },
+   "note": "Hidden revisions (revision-deleted vandalism) are not visible to the public API; they are counted, not compared."
+  },
+  "pageviews": [
+   {
+    "title": "1957",
+    "date": "2026-10-20",
+    "ours": 124,
+    "rest_api": 124,
+    "match": true
+   },
+   {
+    "title": "1979_Grand_Prix_(tennis)",
+    "date": "2026-10-24",
+    "ours": 18,
+    "rest_api": 18,
+    "match": true
+   },
+   {
+    "title": "1994_United_Kingdom_local_elections",
+    "date": "2026-08-13",
+    "ours": 13,
+    "rest_api": 13,
+    "match": true
+   },
+   {
+    "title": "1999\u20132000_Juventus_FC_season",
+    "date": "2026-10-07",
+    "ours": 40,
+    "rest_api": 40,
+    "match": true
+   },
+   {
+    "title": "2005_Russian_Premier_League",
+    "date": "2026-09-20",
+    "ours": 13,
+    "rest_api": 13,
+    "match": true
+   },
+   {
+    "title": "2008_Copa_Libertadores",
+    "date": "2026-08-19",
+    "ours": 61,
+    "rest_api": 61,
+    "match": true
+   },
+   {
+    "title": "2014_Ukrainian_parliamentary_election",
+    "date": "2026-10-01",
+    "ours": 62,
+    "rest_api": 62,
+    "match": true
+   },
+   {
+    "title": "2022_United_Conservative_Party_leadership_election",
+    "date": "2026-09-17",
+    "ours": 28,
+    "rest_api": 28,
+    "match": true
+   },
+   {
+    "title": "75th_Avenue_station",
+    "date": "2026-08-10",
+    "ours": 12,
+    "rest_api": 12,
+    "match": true
+   },
+   {
+    "title": "9lives",
+    "date": "2026-09-10",
+    "ours": 21,
+    "rest_api": 21,
+    "match": true
+   },
+   {
+    "title": "A_Cinderella_Story_(film_series)",
+    "date": "2026-10-17",
+    "ours": 67,
+    "rest_api": 67,
+    "match": true
+   },
+   {
+    "title": "Abbott_and_Costello",
+    "date": "2026-10-02",
+    "ours": 773,
+    "rest_api": 773,
+    "match": true
+   },
+   {
+    "title": "Abigail_Favale",
+    "date": "2026-10-22",
+    "ours": 14,
+    "rest_api": 14,
+    "match": true
+   },
+   {
+    "title": "Academy_at_Palumbo",
+    "date": "2026-09-19",
+    "ours": 10,
+    "rest_api": 10,
+    "match": true
+   },
+   {
+    "title": "Adenosine_A2A_receptor",
+    "date": "2026-10-27",
+    "ours": 29,
+    "rest_api": 29,
+    "match": true
+   },
+   {
+    "title": "Aerie_(album)",
+    "date": "2026-08-17",
+    "ours": 39,
+    "rest_api": 39,
+    "match": true
+   },
+   {
+    "title": "Agouti",
+    "date": "2026-09-07",
+    "ours": 383,
+    "rest_api": 383,
+    "match": true
+   },
+   {
+    "title": "Air_sac",
+    "date": "2026-10-22",
+    "ours": 84,
+    "rest_api": 84,
+    "match": true
+   },
+   {
+    "title": "Al_Bu_Said_dynasty",
+    "date": "2026-10-16",
+    "ours": 358,
+    "rest_api": 358,
+    "match": true
+   },
+   {
+    "title": "Alexander_Molodchy",
+    "date": "2026-10-15",
+    "ours": 19,
+    "rest_api": 19,
+    "match": true
+   },
+   {
+    "title": "Alisher_Usmanov",
+    "date": "2026-09-02",
+    "ours": 484,
+    "rest_api": 484,
+    "match": true
+   },
+   {
+    "title": "All_models_are_wrong",
+    "date": "2026-10-26",
+    "ours": 239,
+    "rest_api": 239,
+    "match": true
+   },
+   {
+    "title": "Amanda_Litman",
+    "date": "2026-10-05",
+    "ours": 21,
+    "rest_api": 21,
+    "match": true
+   },
+   {
+    "title": "American_bushtit",
+    "date": "2026-09-09",
+    "ours": 54,
+    "rest_api": 54,
+    "match": true
+   },
+   {
+    "title": "Aquarius_IV",
+    "date": "2026-09-26",
+    "ours": 20,
+    "rest_api": 20,
+    "match": true
+   }
+  ],
+  "reverts": [
+   {
+    "title": "Theodore_D._Chuang",
+    "first_bad_rev": 1370076273,
+    "reverting_rev": 1370076663,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Jean_Ross",
+    "first_bad_rev": 1370227890,
+    "reverting_rev": 1372101157,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Saffron_(color)",
+    "first_bad_rev": 1377071429,
+    "reverting_rev": 1377071521,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Eurovision_Song_Contest_2027",
+    "first_bad_rev": 1378026066,
+    "reverting_rev": 1378027341,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Shanti_Devi",
+    "first_bad_rev": 1369020872,
+    "reverting_rev": 1369021249,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "2013\u201314_Hamburger_SV_season",
+    "first_bad_rev": 1373050293,
+    "reverting_rev": 1373333808,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Josep_Tarradellas_Barcelona\u2013El_Prat_Airport",
+    "first_bad_rev": 1379157630,
+    "reverting_rev": 1379158864,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "MTV_Cribs",
+    "first_bad_rev": 1368288076,
+    "reverting_rev": 1368624217,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Andrew_the_Apostle",
+    "first_bad_rev": 1370659115,
+    "reverting_rev": 1370675684,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "\u00c9ric_Prodon",
+    "first_bad_rev": 1371285677,
+    "reverting_rev": 1371285689,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Renan_Santos",
+    "first_bad_rev": 1376432581,
+    "reverting_rev": 1376432615,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Ad\u00e9la_(singer)",
+    "first_bad_rev": 1381052071,
+    "reverting_rev": 1381052241,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Uvular_ejective_fricative",
+    "first_bad_rev": 1382043514,
+    "reverting_rev": 1382078652,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Rapeseed",
+    "first_bad_rev": 1367830259,
+    "reverting_rev": 1367897120,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Eric_Swalwell",
+    "first_bad_rev": 1369993368,
+    "reverting_rev": 1369997327,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Kalundborg_Gymnasium",
+    "first_bad_rev": 1372398460,
+    "reverting_rev": 1372472349,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "List_of_Bangladeshi_people",
+    "first_bad_rev": 1375826581,
+    "reverting_rev": 1375848753,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Chelsea_Manalo",
+    "first_bad_rev": 1376791809,
+    "reverting_rev": 1376834758,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Quarry_Bay_station",
+    "first_bad_rev": 1378461923,
+    "reverting_rev": 1378534065,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": false,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Sivaji:_The_Boss_(soundtrack)",
+    "first_bad_rev": 1381429620,
+    "reverting_rev": 1381429721,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Pakistan_occupied_Kashmir",
+    "first_bad_rev": 1368369039,
+    "reverting_rev": 1368393007,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "The_pious_sermon",
+    "first_bad_rev": 1369721052,
+    "reverting_rev": 1369721077,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Brigada_Group",
+    "first_bad_rev": 1371900659,
+    "reverting_rev": 1372009394,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "Buddy_(2026_film)",
+    "first_bad_rev": 1373763616,
+    "reverting_rev": 1373763626,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   },
+   {
+    "title": "David_S._Pumpkins",
+    "first_bad_rev": 1376163906,
+    "reverting_rev": 1376164058,
+    "bad_visible": true,
+    "bad_tagged_mw_reverted": true,
+    "start_matches": true,
+    "end_matches": true
+   }
+  ]
+ }
+}

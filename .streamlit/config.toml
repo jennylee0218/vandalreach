@@ -1,0 +1,5 @@
+[theme]
+primaryColor = "#257de0"   # viz.BLUE: progress bars and tabs in the chart blue, not an alarm red
+
+[browser]
+gatherUsageStats = false
