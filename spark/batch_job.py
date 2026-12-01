@@ -23,6 +23,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
 from wikiwatch import batch as B
+from wikiwatch.paths import history_paths, pageview_paths
 
 
 def timed(label: str, log: dict):
@@ -56,11 +57,11 @@ def main() -> None:
 
     if "silver" in stages:
         with timed("silver_pageviews", log):
-            lines = B.read_pageview_lines(spark, f"{a.raw}/pageviews/*/*/pageviews-*.gz")
+            lines = B.read_pageview_lines(spark, pageview_paths(a.raw, a.start, a.end))
             pv = B.parse_pageviews(lines).where(F.col("date").between(a.start, a.end))
             pv.write.mode("overwrite").partitionBy("date").parquet(f"{lake}/silver/pageviews")
         with timed("silver_edits", log):
-            hist = B.read_history(spark, f"{a.raw}/mediawiki_history/*/enwiki/*.tsv.bz2")
+            hist = B.read_history(spark, history_paths(a.raw, a.start, a.end))
             B.silver_edits(hist).write.mode("overwrite").partitionBy("date").parquet(f"{lake}/silver/edits")
 
     if "gold" in stages:
