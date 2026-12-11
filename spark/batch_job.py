@@ -1,4 +1,4 @@
-"""WikiWatch batch job: raw Wikimedia dumps -> silver Parquet -> gold Parquet.
+"""VandalReach batch job: raw Wikimedia dumps -> silver Parquet -> gold Parquet.
 
   silver/pageviews   every English Wikipedia (title, hour, access) view count       partitioned by date
   silver/edits       every edit, typed (all namespaces)                             partitioned by date

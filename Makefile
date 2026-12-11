@@ -1,4 +1,4 @@
-# WikiWatch: one command per step. Spark runs in Docker (spark/run_local.sh) or on Dataproc (infra/).
+# VandalReach: one command per step. Spark runs in Docker (spark/run_local.sh) or on Dataproc (infra/).
 # Secrets: `infra/atlas_setup.sh` writes env.sh (gitignored); targets that touch Atlas source it.
 SHELL := /bin/bash
 PY    := .venv/bin/python

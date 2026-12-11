@@ -1,5 +1,5 @@
 # %% [markdown]
-# # WikiWatch: exploratory data analysis
+# # VandalReach: exploratory data analysis
 #
 # **Question:** how many readers see Wikipedia vandalism before it is fixed?
 #
@@ -109,7 +109,7 @@ h[["views_low", "page_hours", "views", "share_page_hours", "share_views"]].round
 # views. The busiest 0.3% of page-hours (128+ views in the hour) carry about as much: 22%. Views are spread
 # fairly evenly across the bins in between, so neither quiet nor busy pages can be ignored.
 #
-# **What we did:** treating every edit alike (the time-ordered review queue) ignores this. So WikiWatch
+# **What we did:** treating every edit alike (the time-ordered review queue) ignores this. So VandalReach
 # weights every edit by its page's traffic, and estimates exposure from **hourly** views, not daily.
 
 # %%

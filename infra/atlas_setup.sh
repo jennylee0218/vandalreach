@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create WikiWatch's MongoDB Atlas home: its own project, a FREE M0 cluster, two scoped database users,
+# Create VandalReach's MongoDB Atlas home: its own project, a FREE M0 cluster, two scoped database users,
 # and an IP allow-list entry for this machine. Writes the connection strings to env.sh (gitignored,
 # chmod 600) and never prints a password. Safe to re-run: reuses what already exists.
 #
@@ -72,7 +72,7 @@ HOST="$(atlas clusters connectionStrings describe "$CLUSTER" --projectId "$PID" 
         | json "d['standardSrv'].split('//', 1)[1]")"
 umask 077
 cat > env.sh <<EOF
-# WikiWatch secrets: written by infra/atlas_setup.sh. Gitignored. Never commit or print.
+# VandalReach secrets: written by infra/atlas_setup.sh. Gitignored. Never commit or print.
 export ATLAS_PROJECT_ID="$PID"
 export MDB_DB="$DB"
 export MDB_URI="mongodb+srv://$APP_USER:$APP_PW@$HOST/?retryWrites=true&w=majority&appName=wikiwatch"

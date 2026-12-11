@@ -20,7 +20,7 @@ from pathlib import Path
 
 import duckdb
 
-UA = "WikiWatch/0.1 (https://github.com/jennylee0218/wikiwatch; student research project) python-urllib"
+UA = "VandalReach/0.1 (https://github.com/jennylee0218/vandalreach; student research project) python-urllib"
 ROOT = Path(__file__).resolve().parents[2]
 
 

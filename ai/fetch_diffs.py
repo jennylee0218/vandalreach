@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 API = "https://en.wikipedia.org/w/api.php"
-USER_AGENT = "WikiWatch/0.1 (https://github.com/jennylee0218/wikiwatch; student research project) python-urllib"
+USER_AGENT = "VandalReach/0.1 (https://github.com/jennylee0218/vandalreach; student research project) python-urllib"
 MAX_CHARS = 1500
 
 

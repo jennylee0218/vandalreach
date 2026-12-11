@@ -1,4 +1,4 @@
-"""One visual system for every WikiWatch chart (notebook, deck, dashboard).
+"""One visual system for every VandalReach chart (notebook, deck, dashboard).
 
 Palette: the dataviz skill's validated default, first three categorical slots only (they pass the
 all-pairs colour-blind checks in light and dark mode; run 2026-12-01). Orange and aqua are under 3:1

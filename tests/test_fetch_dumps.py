@@ -70,7 +70,7 @@ def test_verify_accepts_good_and_rejects_truncated_archives(tmp_path):
 
 
 def test_user_agent_names_project_and_contact_url():
-    assert fd.USER_AGENT.startswith("WikiWatch/0.1 (https://github.com/jennylee0218/wikiwatch")
+    assert fd.USER_AGENT.startswith("VandalReach/0.1 (https://github.com/jennylee0218/vandalreach")
     assert fd.MAX_WORKERS == 3
 
 

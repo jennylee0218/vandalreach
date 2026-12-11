@@ -1,4 +1,4 @@
-# WikiWatch: how many readers see Wikipedia vandalism before it's fixed?
+# VandalReach: how many readers see Wikipedia vandalism before it's fixed?
 
 **Jenny Lee · ADSP 32030 Scalable Data Systems · final project, Autumn 2026**
 
@@ -17,7 +17,7 @@ is therefore seen by thousands of readers before anyone reverts it.
      edits on **risk × page traffic** instead of time?
   4. How well do automated judges (our Spark ML model, Wikimedia's own model, Claude) spot the edits that
      really get reverted?
-- **What a good answer changes:** the order of the review queue. WikiWatch shows the gain on three months
+- **What a good answer changes:** the order of the review queue. VandalReach shows the gain on three months
   of history, and runs that queue live.
 
 ## Results
@@ -49,7 +49,7 @@ edits. Every number below comes from a query in `sql/findings/`, run in
 |---|---|---|
 | time (today's queue) | 4.9% | 4.9% |
 | model risk, P(reverted) | 29.7% | 34.2% |
-| **risk × page traffic** (WikiWatch) | **49.9%** | **68.0%** |
+| **risk × page traffic** (VandalReach) | **49.9%** | **68.0%** |
 | perfect hindsight (upper bound) | 100% | 100% |
 
 Ranking by risk × traffic puts **10× as much exposure** in front of patrollers as time order does, for
@@ -237,6 +237,9 @@ source env.sh && DOCKER_ARGS="-e MDB_URI -e MDB_DB" spark/run_local.sh spark-sub
 - **Claude's MCP answers** match DuckDB (`docs/mcp_demo.md`).
 
 ## Repo layout
+
+The project was renamed from its working name, WikiWatch, on Dec 11. The code still uses the working
+name: the Python package `wikiwatch`, the Docker image, the GCS bucket and the Atlas database.
 
 ```
 ingest/        downloader, live collector, traffic refresher (standard library only)

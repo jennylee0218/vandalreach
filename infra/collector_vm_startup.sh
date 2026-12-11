@@ -15,7 +15,7 @@ chown -R wikiwatch: /var/wikiwatch
 
 cat > /etc/systemd/system/wikiwatch-collector.service <<UNIT
 [Unit]
-Description=WikiWatch EventStreams collector
+Description=VandalReach EventStreams collector
 After=network-online.target
 Wants=network-online.target
 [Service]
@@ -31,7 +31,7 @@ UNIT
 
 cat > /etc/systemd/system/wikiwatch-sync.service <<UNIT
 [Unit]
-Description=WikiWatch: mirror collected files to GCS every 10 minutes
+Description=VandalReach: mirror collected files to GCS every 10 minutes
 After=network-online.target
 [Service]
 ExecStart=/opt/wikiwatch/sync.sh ${BUCKET}

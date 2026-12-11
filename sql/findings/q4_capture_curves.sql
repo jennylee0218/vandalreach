@@ -2,7 +2,7 @@
 -- Test-period edits only (the model never saw them). Four orderings of the same edits:
 --   time order       how the queue works today; unrelated to exposure, so a stable hash stands in for it
 --   model risk       P(reverted) from the Spark ML model
---   risk x traffic   P(reverted) x the page's views 3 h before the edit  (what WikiWatch proposes)
+--   risk x traffic   P(reverted) x the page's views 3 h before the edit  (what VandalReach proposes)
 --   perfect          sorted by the exposure that actually happened (upper bound, needs hindsight)
 -- pct_exposure_48h_captured: the same, counting only incidents fixed within 48 h (the patrol window;
 -- slower reverts are often content disputes rather than vandalism). "perfect" is ordered on all exposure.

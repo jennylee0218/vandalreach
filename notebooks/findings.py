@@ -1,5 +1,5 @@
 # %% [markdown]
-# # WikiWatch: findings
+# # VandalReach: findings
 #
 # Four questions, each answered from the three-month gold tables with the SQL in `sql/findings/`.
 # The dashboard and the deck use the same queries.

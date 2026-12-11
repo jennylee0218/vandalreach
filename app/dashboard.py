@@ -1,4 +1,4 @@
-"""WikiWatch dashboard: the live review queue, the findings, and incident search.
+"""VandalReach dashboard: the live review queue, the findings, and incident search.
 
   source env.sh && .venv/bin/streamlit run app/dashboard.py
 
@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from wikiwatch import findings, viz  # noqa: E402
 
 LAKE = os.environ.get("LAKE") or str(ROOT / ("data/lake_full" if (ROOT / "data/lake_full").exists() else "data/lake"))
-st.set_page_config(page_title="WikiWatch", layout="wide")
+st.set_page_config(page_title="VandalReach", layout="wide")
 
 
 # ---------------------------------------------------------------- data access
@@ -220,7 +220,7 @@ def search_tab():
         st.altair_chart(style(bars.properties(height=alt.Step(28), title="Who reverted them")), width="stretch")
 
 
-st.title("WikiWatch")
+st.title("VandalReach")
 st.caption("How many readers see Wikipedia vandalism before it's fixed, and which edits patrollers should look at first.")
 t1, t2, t3 = st.tabs(["Live review queue", "Findings", "Search incidents"])
 with t1:

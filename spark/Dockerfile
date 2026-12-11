@@ -1,4 +1,4 @@
-# Local Spark for WikiWatch: Spark 3.5.3 on Java 11 (the Mac's Java 25 can't run PySpark 3.5).
+# Local Spark for VandalReach: Spark 3.5.3 on Java 11 (the Mac's Java 25 can't run PySpark 3.5).
 # Same Spark line as Dataproc 2.2, so a job that runs here only meets cluster-shaped problems there.
 #   docker build -t wikiwatch-spark:1 spark/
 FROM spark:3.5.3-python3

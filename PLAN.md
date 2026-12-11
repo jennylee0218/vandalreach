@@ -1,4 +1,4 @@
-# WikiWatch: build plan
+# VandalReach: build plan
 
 How many readers see Wikipedia vandalism before it's fixed, and would a smarter review queue catch it sooner?
 

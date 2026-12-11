@@ -1,4 +1,4 @@
-"""WikiWatch live: score every human English Wikipedia article edit as it arrives, and rank the review
+"""VandalReach live: score every human English Wikipedia article edit as it arrives, and rank the review
 queue by risk x traffic. Spark Structured Streaming over the collector's landing folders.
 
   Query "score"   recentchange (dedup by event id within a 10-min watermark)
@@ -32,7 +32,7 @@ from pyspark.sql import functions as F
 from wikiwatch import live as L
 
 LIFTWING = "https://api.wikimedia.org/service/lw/inference/v1/models/revertrisk-language-agnostic:predict"
-USER_AGENT = "WikiWatch/0.1 (https://github.com/jennylee0218/wikiwatch; student research project) python-urllib"
+USER_AGENT = "VandalReach/0.1 (https://github.com/jennylee0218/vandalreach; student research project) python-urllib"
 
 
 def liftwing(rev_id: int):

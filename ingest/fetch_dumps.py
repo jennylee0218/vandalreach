@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 USER_AGENT = (
-    "WikiWatch/0.1 (https://github.com/jennylee0218/wikiwatch; student research project) "
+    "VandalReach/0.1 (https://github.com/jennylee0218/vandalreach; student research project) "
     f"python-urllib/{sys.version_info.major}.{sys.version_info.minor}"
 )
 BASE = "https://dumps.wikimedia.org/other"

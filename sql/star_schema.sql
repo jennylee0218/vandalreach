@@ -1,4 +1,4 @@
--- WikiWatch star schema in DuckDB, built as views over the gold Parquet tables (no copy).
+-- VandalReach star schema in DuckDB, built as views over the gold Parquet tables (no copy).
 -- Why DuckDB: the analysis is wide scans + joins + windows over a few GB of columnar files on one
 -- machine; DuckDB reads Parquet in place, in parallel, with no server to run.
 --
