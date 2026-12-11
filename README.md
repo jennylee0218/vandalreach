@@ -28,18 +28,18 @@ edits. Every number below comes from a query in `sql/findings/`, run in
 
 **1. How many reader views did reverted edits get?**
 - **437,025 incidents.** An incident is a stretch of human edits to an article that a single revert undid.
-- Readers viewed those versions **197.7 million times**. That is **1 in 93** of all 18.4 billion English
+- Readers viewed those versions **199.2 million times**. That is **1 in 92** of all 18.4 billion English
   Wikipedia page views.
-- **Not all of that is vandalism.** Two-thirds of it (67%) sits on the 14% of incidents that stayed up for
+- **Not all of that is vandalism.** Two-thirds of it (66%) sits on the 14% of incidents that stayed up for
   more than 2 days, many of them content disputes. Versions **fixed within 48 hours** (the patrol window)
-  were seen **66.1 million times, 1 in 279 views**, a steady ~690 K a day.
+  were seen **67.3 million times, 1 in 274 views**, a steady ~700 K a day.
 - The median incident is fixed in **31 minutes**, and 36% are fixed within 5 minutes (ClueBot NG's median
-  is 5 seconds). Those fast fixes hold only 0.7% of the exposure.
+  is 5 seconds). Those fast fixes hold only 0.8% of the exposure.
 
 **2. Where is it concentrated?**
 - The **top 1% of incidents hold 51%** of the exposure, and the top 10% hold 92%.
-- **The most-read tenth of pages hold 93%**, even though they are fixed fastest: a median of 20 minutes,
-  against 2 to 3½ hours on the quietest pages.
+- **The most-read tenth of pages hold 93%**, even though they are fixed fastest: a median of 19 minutes,
+  against 2 to 4 hours on the quietest pages.
 - **Temporary-account edits** are reverted **8× as often** as registered editors' edits (26.8% vs 3.4%).
   There are **no IP edits at all**: temporary accounts replaced them in 2025.
 
@@ -47,9 +47,9 @@ edits. Every number below comes from a query in `sql/findings/`, run in
 
 | Rank edits by | Share of exposure on the top 5% | Same, incidents fixed within 48 h only |
 |---|---|---|
-| time (today's queue) | 5.0% | 4.9% |
-| model risk, P(reverted) | 29.6% | 33.9% |
-| **risk × page traffic** (WikiWatch) | **49.7%** | **67.9%** |
+| time (today's queue) | 4.9% | 4.9% |
+| model risk, P(reverted) | 29.7% | 34.2% |
+| **risk × page traffic** (WikiWatch) | **49.9%** | **68.0%** |
 | perfect hindsight (upper bound) | 100% | 100% |
 
 Ranking by risk × traffic puts **10× as much exposure** in front of patrollers as time order does, for
@@ -67,8 +67,21 @@ traffic and bytes removed (`docs/figures/findings_model_weights.png`).
 - Reverts made after Oct 31 aren't in the October snapshot, so late-October incidents are undercounted.
 - Views of redirects are missed.
 
-*Live evaluation (model, Wikimedia's Lift Wing and Claude, checked against real reverts on the recorded
-stream): in progress, Dec 2–3.*
+**5. Do the automated judges match what really happened?** The collector recorded EventStreams from
+Nov 24 to Dec 11 (a week of history at the start, then ten days live). The stream job replayed the
+recording through the model, and each edit was checked against whether Wikipedia reverted it within
+48 hours (`ai/evaluate.py`, results in `docs/runs/ai_checks.json`).
+- **Our model, on 1.34 M settled edits** (5.5% reverted): **AUC 0.868**. 40% of its top 5% were reverted,
+  7× the base rate.
+- **On a sample of 300 edits, half of them reverted:** our model AUC 0.893, Wikimedia's **Lift Wing
+  0.879** (294 scored; it refuses some edits).
+- **Claude** (headless Claude Code reading each diff) called 53 edits vandalism, and **all 53** were
+  reverted. But it called only **35%** of the reverted edits vandalism: 80 it judged good faith, which
+  fits "reverted ≠ vandalism" (examples in `docs/ai_disagreements.md`). Claude and Lift Wing agree on 64%.
+- The replay uses one traffic hour (Nov 30, 18:00 UTC) for every edit. Live, the job uses the newest hour.
+
+Run metrics for the Dec 11 rerun of the edit and gold stages (after the page-title fix below) are in
+`docs/runs/rerun_titles_run.json`.
 
 ## Architecture
 
@@ -152,6 +165,8 @@ Wikimedia's cap of 3 connections per IP.
 | "Reverted" ≠ "vandalism"; identity reverts miss partial reverts | Measured exposure covers *reverted* versions. The AI step separates vandalism from good-faith reverts on a sample |
 | Exposure is hourly; views within an hour are unknown | Pro-rated by the minutes each bad version was live (a uniform-within-hour assumption) |
 | Views of a redirect are counted under the redirect's title | Exposure undercounts pages reached mainly by redirects (a known limitation) |
+| **Page-move vandalism.** The edit history files each edit under the page's title *at that moment*, and the dumps count views by title. When a vandal moves a page to a slogan title, the edits made under it seem to have almost no readers. On the sample day, a biography's vandal titles hid 434,771 views | Each article edit whose title then differs from the page's current title takes whichever of the two had more views that day (`resolve_titles` in `src/wikiwatch/batch.py`, tests in `tests/spark/test_batch.py`). Over three months this moved **21,913 edits on 6,902 pages** to the title readers were using |
+| After a break, the collector resumes each live stream from its own saved point, days and hours apart, so edits never meet their revision-create events | `make live` first checks the saved position and, if it's more than 30 minutes behind, sets the old files aside and starts from now (`ingest/live_fresh.py`) |
 | Atlas free tier is 512 MB | Comments clipped to 300 characters; the live queue keeps only risky edits, with a 48 h TTL |
 
 ## How to run
@@ -191,6 +206,9 @@ PYTHONPATH=src .venv/bin/python -m wikiwatch.findings --lake data/lake_full --as
 ```
 
 **4. Live pipeline**
+
+`make live` runs these three commands, after setting aside a resume position that's too old
+(`ingest/live_fresh.py`):
 
 ```bash
 python3 ingest/stream_collector.py --out data/landing --rotate 30 &

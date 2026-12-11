@@ -78,6 +78,7 @@ def silver_edits(history: DataFrame) -> DataFrame:
         _ts("event_timestamp").alias("ts"),
         F.col("page_id").cast("long").alias("page_id"),
         F.col("page_title_historical").alias("title"),
+        F.col("page_title").alias("title_now"),  # as of the snapshot; see resolve_titles
         F.col("page_namespace_historical").cast("int").alias("ns"),
         F.col("event_user_text_historical").alias("user_text"),
         _bool("event_user_is_anonymous").alias("is_anon"),
@@ -136,6 +137,44 @@ def page_day(ph: DataFrame) -> DataFrame:
     d = d.withColumn("prev7_sum", F.coalesce(F.sum("views").over(w), F.lit(0)))
     d = d.withColumn("prev7_avg", F.col("prev7_sum") / 7.0)
     return d.withColumn("spike_ratio", F.col("views") / (F.col("prev7_avg") + 1.0)).drop("day_n", "prev7_sum")
+
+
+def _two_titles(edits: DataFrame):
+    """Article edits whose title at the time differs from the page's current title."""
+    return F.coalesce((F.col("ns") == 0) & F.col("title_now").isNotNull() & (F.col("title") != F.col("title_now")),
+                      F.lit(False))
+
+
+def titles_needed(human_articles: DataFrame) -> DataFrame:
+    """Titles page_hour must cover: every edited title, plus the current title wherever the two differ,
+    so resolve_titles can compare them. Shuffle: none here (page_hour takes the distinct set)."""
+    now = human_articles.where(_two_titles(human_articles)).select(F.col("title_now").alias("title"))
+    return human_articles.select("title").unionByName(now)
+
+
+def resolve_titles(edits: DataFrame, pd_: DataFrame) -> DataFrame:
+    """Give each article edit the title readers were actually using that day.
+
+    The history dump's title-at-edit-time can be wrong. In Aug-Oct 2026 a page-move vandal's titles
+    ("This_article_was_hacked_by_...") stayed on 7,101 edits to 45 pages (Tim Curry, Helen Haines, ...)
+    for weeks after the moves were undone, so those edits matched no pageviews. Where the two titles
+    differ, keep whichever had more views that day; a tie keeps the title at the time, because before a
+    real rename the new title has no views yet.
+    Shuffle: only the article edits with two titles (well under 1%) are joined; the titles they name are
+    broadcast so page_day is pruned before anything moves.
+    """
+    two = _two_titles(edits)
+    cand = edits.where(two)
+    names = cand.select(F.col("title").alias("t")).unionByName(cand.select(F.col("title_now").alias("t"))).distinct()
+    pdc = pd_.join(F.broadcast(names), pd_["title"] == names["t"], "left_semi").select("title", "date", "views")
+    old = pdc.select("title", "date", F.col("views").alias("v_then"))
+    now = pdc.select(F.col("title").alias("title_now"), "date", F.col("views").alias("v_now"))
+    use_now = F.coalesce("v_now", F.lit(0)) > F.coalesce("v_then", F.lit(0))
+    fixed = (cand.join(old, ["title", "date"], "left").join(now, ["title_now", "date"], "left")
+             .withColumn("retitled", use_now)
+             .withColumn("title", F.when(use_now, F.col("title_now")).otherwise(F.col("title"))))
+    cols = edits.columns + ["retitled"]
+    return edits.where(~two).withColumn("retitled", F.lit(False)).select(*cols).unionByName(fixed.select(*cols))
 
 
 def build_incidents(edits: DataFrame, window_start: str, window_end: str) -> DataFrame:

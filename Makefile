@@ -6,7 +6,7 @@ SPARK := spark/run_local.sh spark-submit --master 'local[8]' --driver-memory 6g 
 LAKE  ?= data/lake_full
 ENV   := source env.sh &&
 
-.PHONY: help venv test sample sample-data cloud-download cloud-run pull atlas findings checks notebooks dashboard live replay clean-cloud
+.PHONY: help venv test sample sample-data cloud-download cloud-run pull atlas findings checks notebooks dashboard live-fresh live replay clean-cloud
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t 18
@@ -34,10 +34,10 @@ cloud-download:  ## GCS bucket + download VM (2-3 h; the VM powers off when done
 cloud-run:       ## three months on Dataproc: batch, EDA, model; cluster deleted afterwards
 	infra/full_run.sh
 
-pull:            ## copy the gold tables, EDA summaries and model from GCS to $(LAKE) (not page_hour: too big)
+pull:            ## mirror the gold tables, EDA summaries and model from GCS to $(LAKE) (not page_hour: too big)
 	source infra/config.sh && mkdir -p $(LAKE)/gold && \
-	for t in incidents edits edits_scored page_day daily; do gcloud storage rsync -r -q gs://$$BUCKET/lake/gold/$$t $(LAKE)/gold/$$t; done && \
-	for t in eda models runs; do gcloud storage rsync -r -q gs://$$BUCKET/lake/$$t $(LAKE)/$$t; done
+	for t in incidents edits edits_scored page_day daily; do gcloud storage rsync -r -q --delete-unmatched-destination-objects gs://$$BUCKET/lake/gold/$$t $(LAKE)/gold/$$t; done && \
+	for t in eda models runs; do gcloud storage rsync -r -q --delete-unmatched-destination-objects gs://$$BUCKET/lake/$$t $(LAKE)/$$t; done
 
 atlas:           ## load incidents + daily into Atlas and (re)build the search index
 	$(ENV) PYTHONPATH=src $(PY) -m wikiwatch.atlas load --lake $(LAKE)
@@ -55,8 +55,11 @@ notebooks:       ## rebuild and execute the EDA and findings notebooks
 dashboard:       ## Streamlit dashboard on http://localhost:8501
 	$(ENV) LAKE=$(LAKE) .venv/bin/streamlit run app/dashboard.py
 
-live:            ## live pipeline: collector + traffic refresher + Spark stream job (Ctrl-C stops the job)
-	mkdir -p data/live && (python3 ingest/stream_collector.py --out data/landing --rotate 30 >> data/live/collector.log 2>&1 &) && \
+live-fresh:      ## set aside live state more than 30 min behind, so `make live` starts from now
+	@python3 ingest/live_fresh.py --landing data/landing --out data/stream_out --max-lag-min 30
+
+live: live-fresh ## live pipeline: collector + traffic refresher + Spark stream job (Ctrl-C stops the job)
+	mkdir -p data/live &&(python3 ingest/stream_collector.py --out data/landing --rotate 30 >> data/live/collector.log 2>&1 &) && \
 	(python3 ingest/traffic_refresher.py --out data/live/traffic >> data/live/traffic.log 2>&1 &) && \
 	$(ENV) DOCKER_ARGS="-e MDB_URI -e MDB_DB" spark/run_local.sh spark-submit --driver-memory 4g \
 	  /work/spark/stream_job.py --landing /work/data/landing --traffic /work/data/live/traffic \

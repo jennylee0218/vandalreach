@@ -44,6 +44,12 @@ grows with size. The cluster deletes itself after 30 idle minutes.
 No stage spilled to memory or disk. Parsing and the gold tables took **2 h 2 min** of wall time and
 **46.6 core-hours** on the cluster. EDA and training add 13 minutes.
 
+**Dec 11 rerun** of the edit parse and every gold stage, after the page-title fix
+(`docs/runs/rerun_titles_run.json`): 64.5 minutes of batch wall time, 23.4 core-hours, 188 GB shuffled, no
+spills. The new title step (`gold_resolve_titles`) took 17 s: 178 tasks, 1.5 GB read, 0.15 GB shuffled.
+Spark evaluates it lazily, so the incidents and model-table steps run it again and read 2–4 GB more than
+in the table above. EDA took 11.4 minutes and training 4.1.
+
 ## What crosses the shuffle, and why it's small
 
 | Step | What moves between machines | How it's kept small |
@@ -51,6 +57,7 @@ No stage spilled to memory or disk. Parsing and the gold tables took **2 h 2 min
 | Parse pageviews | **nothing** (map-only; measured 0 bytes) | A gzip file can't be split, so one task reads whole files (Spark packs about two 48 MB files per task). The English filter runs before the write. |
 | Parse edit history | nothing | bz2 *is* splittable, so each monthly file is read by several tasks in parallel |
 | Hourly views of edited pages | pageview rows of **edited** pages only, keyed by (title, hour) | The 2.5 M distinct edited titles are **broadcast** to every task, and a left-semi join drops all other pages before anything moves: 1.7 B of 4.6 B rows survive (edited pages are the popular ones). Measured: 42 GB read, 57 GB shuffled. On the sample day: 469 MB read, 26 MB shuffled. |
+| Resolve vandal titles | article edits whose historical title differs from the page's current title (a small fraction), joined to page-day views on (title, date) under each name | those two sets of titles are broadcast to prune page-day views first; every other edit skips the join. The hourly-views step also keeps the current titles of those pages, so the exposure join can find them |
 | Incidents | reverted edits (about 7% of edits) by reverting revision, then the reverting edits by id | filter to reverted, human, article edits first |
 | Exposure | incident-hours meet hourly views on (title, hour) | incident titles are broadcast to prune hourly views before the join |
 | 7-day traffic | hourly rows by (title, date) for the daily sum, then daily rows by title for the window | aggregate hours to days first (24× fewer rows into the window). Measured: 55 GB shuffled in total. Most of it is the first shuffle. See below. |

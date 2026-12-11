@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check the three automated judges against what really happened to live edits.
 
+First replay the recording through the stream job. Traffic is one fixed hour, the last before the live
+recording (data/eval_traffic holds 20261130-18.tsv from the traffic refresher, plus its latest.json):
+  spark/run_local.sh spark-submit --driver-memory 6g /work/spark/stream_job.py --landing /work/data/archive \
+    --traffic /work/data/eval_traffic --model /work/data/lake_full/models/risk --out /work/data/stream_eval \
+    --available-now --no-atlas --max-files 300
+Then:
   .venv/bin/python ai/evaluate.py sample   --stream data/stream_eval --out data/ai    # settled edits -> sample.jsonl
   .venv/bin/python ai/evaluate.py liftwing --out data/ai                               # Wikimedia's model on the sample
   python3 ai/fetch_diffs.py --in data/ai/sample.jsonl --out data/ai/diffs.jsonl
@@ -98,6 +104,9 @@ def cmd_report(a) -> None:
     lw = pd.read_json(a.out / "liftwing.jsonl", lines=True) if (a.out / "liftwing.jsonl").exists() else pd.DataFrame(columns=["rev_id", "liftwing_p"])
     cl = pd.read_json(a.out / "claude_labels.jsonl", lines=True) if (a.out / "claude_labels.jsonl").exists() else pd.DataFrame(columns=["rev_id", "label", "confidence", "reason"])
     dif = pd.read_json(a.out / "diffs.jsonl", lines=True)[["rev_id", "available", "removed", "added"]] if (a.out / "diffs.jsonl").exists() else None
+    # the sample is fixed by rev_id; the model's scores come from the latest replay (a retrained model
+    # re-scores the same edits without re-sampling, re-fetching diffs or re-labelling)
+    s = s.drop(columns=["p_revert"]).merge(df[["rev_id", "p_revert"]], on="rev_id", how="left")
     m = s.merge(lw, on="rev_id", how="left").merge(cl[["rev_id", "label", "confidence", "reason"]], on="rev_id", how="left")
     if dif is not None:
         m = m.merge(dif, on="rev_id", how="left")

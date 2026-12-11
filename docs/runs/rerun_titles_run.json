@@ -1,0 +1,73 @@
+{
+  "window": [
+    "2026-08-01",
+    "2026-10-31"
+  ],
+  "cluster": "Dataproc 2.2, 1 x n2-standard-4 + 3 x n2-standard-8 (28 vCPU)",
+  "wall_seconds": {
+    "create": 205,
+    "batch": 3873,
+    "eda": 683,
+    "train": 244
+  },
+  "batch_stage_seconds": {
+    "silver_edits": 187.6,
+    "gold_page_hour": 1275.4,
+    "gold_page_day": 792.8,
+    "edits_retitled": 21913,
+    "pages_retitled": 6902,
+    "gold_resolve_titles": 17.0,
+    "gold_incidents": 571.6,
+    "gold_edits": 866.7,
+    "gold_daily": 62.5,
+    "window": [
+      "2026-08-01",
+      "2026-10-31"
+    ],
+    "spark": "3.5.3",
+    "executors": 24
+  },
+  "model": {
+    "features": [
+      "f_temporary",
+      "f_newcomer",
+      "f_log_edits",
+      "f_log_age_days",
+      "f_log_added",
+      "f_log_removed",
+      "f_log_page_bytes",
+      "f_minor",
+      "f_comment_empty",
+      "f_comment_section_only",
+      "f_log_views_lag3h"
+    ],
+    "split": "2026-10-01",
+    "logistic_regression": {
+      "test_auc_roc": 0.8478,
+      "test_auc_pr": 0.3128,
+      "weights_per_sd": {
+        "f_temporary": 0.086,
+        "f_newcomer": 0.074,
+        "f_log_edits": -0.715,
+        "f_log_age_days": -0.465,
+        "f_log_added": 0.156,
+        "f_log_removed": 0.241,
+        "f_log_page_bytes": -0.022,
+        "f_minor": 0.026,
+        "f_comment_empty": 0.107,
+        "f_comment_section_only": 0.003,
+        "f_log_views_lag3h": 0.329
+      }
+    },
+    "gradient_boosted_trees": {
+      "test_auc_roc": 0.8554,
+      "test_auc_pr": 0.356
+    },
+    "chosen": "gradient_boosted_trees",
+    "test_rows": {
+      "1": 168941,
+      "0": 2541077
+    },
+    "train_rows": 5898842
+  }
+}

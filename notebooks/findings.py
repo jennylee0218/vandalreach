@@ -140,8 +140,8 @@ save(fig, "by_traffic_decile")
 dec
 
 # %% [markdown]
-# Busy pages *are* patrolled faster. The median revert on the busiest tenth of pages takes about 20 minutes,
-# against 2 to 3½ hours on the three quietest tenths. They still carry most of the exposure, because even
+# Busy pages *are* patrolled faster. The median revert on the busiest tenth of pages takes about 19 minutes,
+# against 2 to 4 hours on the three quietest tenths. They still carry most of the exposure, because even
 # a few minutes on a page read thousands of times an hour adds up. Speed alone is not enough. The
 # **order** in which edits get looked at is what matters.
 

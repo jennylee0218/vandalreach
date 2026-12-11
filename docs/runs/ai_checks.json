@@ -1,0 +1,36 @@
+{
+ "live_model_check": {
+  "settled_edits": 1343060,
+  "reverted_48h": 74212,
+  "base_rate": 0.0553,
+  "model_auc": 0.868,
+  "model_precision_top5pct": 0.4019,
+  "window": [
+   "2026-11-24 00:33:56",
+   "2026-12-09 07:09:45"
+  ]
+ },
+ "sample_checks": {
+  "n": 300,
+  "reverted": 150,
+  "model_auc": 0.8925,
+  "liftwing_scored": 294,
+  "liftwing_auc": 0.8786,
+  "claude_labelled": 300,
+  "claude_crosstab": {
+   "kept": {
+    "good_faith": 145,
+    "unclear": 5,
+    "vandalism": 0
+   },
+   "reverted": {
+    "good_faith": 80,
+    "unclear": 17,
+    "vandalism": 53
+   }
+  },
+  "claude_vandalism_precision": 1.0,
+  "claude_vandalism_recall": 0.3533,
+  "claude_vs_liftwing_agree": 0.6361
+ }
+}

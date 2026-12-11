@@ -205,6 +205,67 @@ def test_exposure_is_zero_without_views_and_truncation_is_flagged(spark, edits):
     assert not got[202].truncated                              # ends 10:00:30
 
 
+# ---------------------------------------------------------------- titles readers actually used
+# Real case from the Oct 2026 dump: Helen Haines (page 60823557) kept a page-move vandal's title on its
+# Oct 19-21 edits, although readers were on "Helen_Haines" all along.
+VANDAL = 'This_article_was_hacked_by_"User:Timelash"_on_wikipedia,.'
+D19 = dt.date(2026, 10, 19)
+
+
+def test_silver_edits_keeps_the_current_title(spark):
+    row = rev(701, "2026-10-19 08:00:00", VANDAL, "Editor", page_title="Helen_Haines")
+    (r,) = B.silver_edits(history_df(spark, [row])).collect()
+    assert (r.title, r.title_now) == (VANDAL, "Helen_Haines")
+
+
+@pytest.fixture(scope="module")
+def two_title_edits(spark):
+    rows = [  # rev_id, ns, title at the time, current title, date
+        (1, 0, VANDAL, "Helen_Haines", D19),         # vandal title, readers on the real one -> real title
+        (2, 0, "Old_name", "New_name", D19),          # before a real rename: only the old title has views -> keep
+        (3, 0, "Ghost", "Real", D19),                 # neither title has views that day -> keep the title at the time
+        (4, 1, "Talk:Helen_Haines", "Helen_Haines", D19),  # not an article: untouched
+        (5, 0, "Chicago", "Chicago", D19),            # one title: untouched
+        (6, 0, "Kinshasa", None, D19),                # no current title (page deleted since): untouched
+        (7, 0, VANDAL, "Helen_Haines", dt.date(2026, 10, 18)),  # compared on its own day: no views either -> keep
+    ]
+    return spark.createDataFrame([Row(rev_id=r, page_id=r * 10, ns=ns, title=t, title_now=n, date=d)
+                                  for r, ns, t, n, d in rows])
+
+
+def test_titles_needed_adds_the_current_title_where_they_differ(two_title_edits):
+    arts = two_title_edits.where("ns = 0")
+    got = {r.title for r in B.titles_needed(arts).collect()}
+    assert got == {VANDAL, "Helen_Haines", "Old_name", "New_name", "Ghost", "Real", "Chicago", "Kinshasa"}
+
+
+def test_resolve_titles_picks_the_title_with_more_views_that_day(spark, two_title_edits):
+    pd_ = spark.createDataFrame([Row(title=t, date=D19, views=v) for t, v in
+                                 [(VANDAL, 2), ("Helen_Haines", 223766), ("Old_name", 500), ("Chicago", 900)]])
+    got = {r.rev_id: (r.title, r.retitled) for r in B.resolve_titles(two_title_edits, pd_).collect()}
+    assert got == {1: ("Helen_Haines", True), 2: ("Old_name", False), 3: ("Ghost", False),
+                   4: ("Talk:Helen_Haines", False), 5: ("Chicago", False), 6: ("Kinshasa", False),
+                   7: (VANDAL, False)}
+
+
+def test_incident_on_a_vandal_title_gets_the_real_pages_readers(spark):
+    # temp-account edit at 09:00 under the vandal title, reverted at 09:15; 12,000 views of Helen_Haines in
+    # the 09:00 hour, 2 of the vandal title  ->  12,000 x 15/60 = 3,000 views (0 without the fix: 2 x 15/60)
+    hist = [rev(801, "2026-10-19 09:00:00", VANDAL, "~2026-1-1", page_title="Helen_Haines",
+                event_user_is_temporary="true", revision_is_identity_reverted="true",
+                revision_first_identity_reverting_revision_id=802, revision_seconds_to_identity_revert=900),
+            rev(802, "2026-10-19 09:15:00", VANDAL, "Patroller", page_title="Helen_Haines",
+                event_user_revision_count=9000, revision_is_identity_revert="true", revision_tags="mw-undo")]
+    edits = B.silver_edits(history_df(spark, hist))
+    ph = spark.createDataFrame([Row(title=t, hour_start=T(2026, 10, 19, 9), date=D19, views=v)
+                                for t, v in [("Helen_Haines", 12000), (VANDAL, 2)]])
+    before = B.incident_exposure(B.build_incidents(edits, "2026-10-19", "2026-10-19"), ph, "2026-10-19 23:00:00")
+    assert before.first().exposure_views == pytest.approx(0.5)
+    fixed = B.resolve_titles(edits, B.page_day(ph))
+    (k,) = B.incident_exposure(B.build_incidents(fixed, "2026-10-19", "2026-10-19"), ph, "2026-10-19 23:00:00").collect()
+    assert (k.title, k.exposure_views) == ("Helen_Haines", pytest.approx(3000.0))
+
+
 # ---------------------------------------------------------------- model table
 def test_edit_features_lag3_traffic_label_and_exposure_on_first_bad_edit(spark, edits, ph, incidents):
     pd_ = B.page_day(ph)

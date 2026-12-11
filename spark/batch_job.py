@@ -97,12 +97,16 @@ def main() -> None:
         human_articles = edits.where((F.col("ns") == 0) & ~F.col("is_bot")
                                      & F.col("date").between(a.start, a.end))
         with timed("gold_page_hour", log):
-            B.page_hour(pv, human_articles).write.mode("overwrite").option("partitionOverwriteMode", "static").partitionBy("date") \
-                .parquet(f"{lake}/gold/page_hour")
+            B.page_hour(pv, B.titles_needed(human_articles)).write.mode("overwrite").option("partitionOverwriteMode", "static") \
+                .partitionBy("date").parquet(f"{lake}/gold/page_hour")
         ph = spark.read.parquet(f"{lake}/gold/page_hour")
         with timed("gold_page_day", log):
             B.page_day(ph).write.mode("overwrite").option("partitionOverwriteMode", "static").parquet(f"{lake}/gold/page_day")
         pd_ = spark.read.parquet(f"{lake}/gold/page_day")
+        with timed("gold_resolve_titles", log):
+            edits = B.resolve_titles(edits, pd_)
+            moved = edits.where("retitled").groupBy("page_id").count().collect()
+            log["edits_retitled"], log["pages_retitled"] = sum(r["count"] for r in moved), len(moved)
         with timed("gold_incidents", log):
             inc = B.build_incidents(edits, a.start, a.end)
             B.incident_exposure(inc, ph, data_end_hour).write.mode("overwrite").option("partitionOverwriteMode", "static").parquet(f"{lake}/gold/incidents")
