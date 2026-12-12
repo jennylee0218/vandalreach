@@ -263,3 +263,15 @@ Everything runs on free tiers and trial credits:
 
 Clean up with `infra/dataproc.sh delete`, `infra/collector_vm.sh delete` and `infra/fetch_vm.sh delete`.
 Deleting the bucket after grading removes the rest.
+
+## Project history
+
+My Week 8 check-in proposed a different project: predicting missed connections at O'Hare from live
+flight positions (adsb.lol), BTS on-time data and weather. In mid-November the adsb.lol live API kept
+timing out, and its daily archives had multi-hour gaps. Without a reliable live feed, the core idea
+(spotting at-risk connections as they happen) couldn't work. On Nov 30 I switched to VandalReach, whose
+sources (Wikimedia's dumps and EventStreams) I checked for reliability before starting.
+
+I originally named it WikiWatch at the suggestion of Claude, but realized that the name overlapped with
+another student's project, which also uses Wikipedia data but is a different project. So on Dec 11 I
+renamed it VandalReach.
